@@ -168,4 +168,29 @@ const {data:authData}=await supabase.auth.getSession();user=authData.session?.us
 await refreshSession();
 supabase.auth.onAuthStateChange(()=>{setTimeout(()=>refreshSession(),0)});
 </script>
+<script>
+let deferredInstallPrompt=null;
+const installButton=document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ if(installButton)installButton.hidden=false;
+});
+installButton?.addEventListener("click",async()=>{
+ if(!deferredInstallPrompt){
+  alert("To install ScrimHub, open your browser menu and choose Install app or Add to Home screen.");
+  return;
+ }
+ deferredInstallPrompt.prompt();
+ await deferredInstallPrompt.userChoice;
+ deferredInstallPrompt=null;
+ installButton.hidden=true;
+});
+window.addEventListener("appinstalled",()=>{if(installButton)installButton.hidden=true;});
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("/sw.js").catch(error=>console.error("ScrimHub offline setup failed:",error));
+ });
+}
+</script>
 </body></html>
