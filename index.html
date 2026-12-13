@@ -185,9 +185,9 @@ window.openJoin=function(id){
 window.closeScrim=async function(id){const s=cloudScrims.find(x=>x.id===id);if(!s)return;const next=s.status==="Open"?"closed":"open";const {error}=await supabase.from("scrims").update({status:next}).eq("id",id);if(error)window.toast(error.message);else{window.toast("Scrim status updated.");await loadData()}};
 window.setRegistration=async function(id,status){const {error}=await supabase.from("registrations").update({status}).eq("id",id);if(error)window.toast(error.message);else{window.toast("Registration "+status+".");await loadData()}};
 window.requestOrganizer=async function(){if(!user){window.openAuth();return}const {error}=await supabase.from("profiles").update({organizer_requested:true}).eq("id",user.id);if(error)window.toast(error.message);else{window.toast("Organizer request submitted for review.");await refreshSession()}};
+supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){window.openPasswordUpdate();return;}setTimeout(()=>refreshSession(),0)});
 const {data:authData}=await supabase.auth.getSession();user=authData.session?.user||null;
 await refreshSession();
-supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){window.openPasswordUpdate();return;}setTimeout(()=>refreshSession(),0)});
 </script>
 <script>
 let deferredInstallPrompt=null;
