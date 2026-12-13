@@ -134,7 +134,27 @@ window.renderOrganizer=renderCloudOrganizer;
 window.render=renderAll;
 window.openAuth=function(){
  el("scrimForm").onsubmit=e=>e.preventDefault();
- window.showModal("Sign in or create account",'<div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="field"><label>Display name (for new accounts)</label><input name="display_name" maxlength="40" placeholder="Your player name"></div><div class="small muted">Use an email account you can access. Never share your password or one-time codes.</div><div class="modalactions"><button type="button" class="secondary" onclick="authSubmit(\'signup\')">Create account</button><button type="button" class="primary" onclick="authSubmit(\'signin\')">Sign in</button></div>',"Close");
+ window.showModal("Sign in or create account",'<div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="field"><label>Display name (for new accounts)</label><input name="display_name" maxlength="40" placeholder="Your player name"></div><div class="small muted">Use an email account you can access. Never share your password or one-time codes.</div><div class="modalactions"><button type="button" class="secondary" onclick="authSubmit(\'signup\')">Create account</button><button type="button" class="primary" onclick="authSubmit(\'signin\')">Sign in</button></div><button type="button" class="ghost" style="width:100%;margin-top:10px" onclick="requestPasswordReset()">Forgot password?</button>',"Close");
+};
+window.requestPasswordReset=async function(){
+ const email=el("formContent").querySelector('[name="email"]')?.value.trim();
+ if(!email){window.toast("Enter your account email first.");return}
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://scrimhub-ayushyadav4579s-projects.vercel.app/"});
+ if(error){window.toast(error.message);return}
+ window.closeModal();window.toast("If that account exists, a password-reset email has been sent.");
+};
+window.openPasswordUpdate=function(){
+ el("scrimForm").onsubmit=e=>{e.preventDefault();};
+ window.showModal("Choose a new password",'<div class="notice">Enter a new password for your ScrimHub account. Use at least 8 characters.</div><div class="field"><label>New password</label><input name="new_password" type="password" minlength="8" required autocomplete="new-password"></div><div class="field"><label>Confirm new password</label><input name="confirm_password" type="password" minlength="8" required autocomplete="new-password"></div>',"Update password");
+ el("scrimForm").onsubmit=async e=>{
+  e.preventDefault();
+  const form=el("formContent"),password=form.querySelector('[name="new_password"]').value,confirm=form.querySelector('[name="confirm_password"]').value;
+  if(password.length<8){window.toast("Use at least 8 characters.");return}
+  if(password!==confirm){window.toast("The passwords do not match.");return}
+  const {error}=await supabase.auth.updateUser({password});
+  if(error){window.toast(error.message);return}
+  window.closeModal();window.toast("Password updated successfully.");await refreshSession();
+ };
 };
 window.authSubmit=async function(kind){
  const form=el("formContent"),email=form.querySelector('[name="email"]').value.trim(),password=form.querySelector('[name="password"]').value,display_name=form.querySelector('[name="display_name"]').value.trim()||"Player";
@@ -167,7 +187,7 @@ window.setRegistration=async function(id,status){const {error}=await supabase.fr
 window.requestOrganizer=async function(){if(!user){window.openAuth();return}const {error}=await supabase.from("profiles").update({organizer_requested:true}).eq("id",user.id);if(error)window.toast(error.message);else{window.toast("Organizer request submitted for review.");await refreshSession()}};
 const {data:authData}=await supabase.auth.getSession();user=authData.session?.user||null;
 await refreshSession();
-supabase.auth.onAuthStateChange(()=>{setTimeout(()=>refreshSession(),0)});
+supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){window.openPasswordUpdate();return;}setTimeout(()=>refreshSession(),0)});
 </script>
 <script>
 let deferredInstallPrompt=null;
