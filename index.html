@@ -133,6 +133,7 @@ window.renderRegs=renderCloudRegs;
 window.renderOrganizer=renderCloudOrganizer;
 window.render=renderAll;
 window.openAuth=function(){
+ el("scrimForm").onsubmit=e=>e.preventDefault();
  window.showModal("Sign in or create account",'<div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="field"><label>Display name (for new accounts)</label><input name="display_name" maxlength="40" placeholder="Your player name"></div><div class="small muted">Use an email account you can access. Never share your password or one-time codes.</div><div class="modalactions"><button type="button" class="secondary" onclick="authSubmit(\'signup\')">Create account</button><button type="button" class="primary" onclick="authSubmit(\'signin\')">Sign in</button></div>',"Close");
 };
 window.authSubmit=async function(kind){
