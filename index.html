@@ -110,9 +110,9 @@ async function renderCloudRegs(){
  const host=el("myRegs");if(!user){host.innerHTML='<div class="empty">Sign in to see registrations across your devices. <button class="primary" onclick="openAuth()">Sign in</button></div>';return}
  if(!myRegistrations.length){host.innerHTML='<div class="empty">You have not joined a scrim yet.</div>';return}
  const ids=[...new Set(myRegistrations.map(r=>r.scrim_id))];
- const {data}=await supabase.from("scrims").select("id,title,starts_at,mode,map").in("id",ids);
+ const {data}=await supabase.from("scrims").select("id,title,starts_at,mode,map,room_release_at").in("id",ids);
  const byId=new Map((data||[]).map(s=>[s.id,s]));
- host.innerHTML=myRegistrations.map(r=>{const s=byId.get(r.scrim_id);return s?'<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div></div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>':''}).join("")||'<div class="empty">No visible registrations.</div>';
+ const cards=await Promise.all(myRegistrations.map(async r=>{const s=byId.get(r.scrim_id);if(!s)return '';let room='';if(r.status==='confirmed'&&s.room_release_at&&Date.now()>=new Date(s.room_release_at).getTime()){const {data:secret}=await supabase.from('scrim_room_secrets').select('room_id,room_password').eq('scrim_id',r.scrim_id).maybeSingle();room=secret?'<div class="notice"><b>Room ID:</b> '+safe(secret.room_id)+'<br><b>Room password:</b> '+safe(secret.room_password)+'</div>':'<div class="small muted">Room details are not published yet.</div>';}else if(r.status==='confirmed'&&s.room_release_at){room='<div class="small muted">Room details release: '+fmt(s.room_release_at)+'</div>';}return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div>'+room+'</div><span class="tag '+(r.status==='confirmed'?'green':'blue')+'">'+safe(r.status.toUpperCase())+'</span></div>'; }));host.innerHTML=cards.join('')||'<div class="empty">No visible registrations.</div>'return s?'<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div></div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>':''}).join("")||'<div class="empty">No visible registrations.</div>';
 }
 async function renderModeratorPanel(){
  const panel=el("moderatorPanel");
@@ -133,6 +133,17 @@ window.reviewOrganizer=async function(id,approve){
  window.toast(approve?"Organizer approved.":"Organizer request rejected.");
  await loadData();
 };
+window.openManageRoom=async function(id){
+ const s=cloudScrims.find(x=>x.id===id);if(!s||!user||s.raw.created_by!==user.id){window.toast('Only the host can manage room details.');return}
+ const {data}=await supabase.from('scrim_room_secrets').select('room_id,room_password').eq('scrim_id',id).maybeSingle();
+ const {data:meta}=await supabase.from('scrims').select('room_release_at').eq('id',id).maybeSingle();
+ const d=meta&&meta.room_release_at?new Date(meta.room_release_at):new Date(Date.now()+900000);const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+ window.showModal('Private room details','<div class="notice">Only the host and confirmed players can access these details after the release time.</div><div class="field"><label>Room ID</label><input name="room_id" required maxlength="40" value="'+safe(data&&data.room_id||'')+'"></div><div class="field"><label>Room password</label><input name="room_password" required maxlength="80" value="'+safe(data&&data.room_password||'')+'"></div><div class="field"><label>Release date and time</label><input name="release_at" type="datetime-local" required value="'+local+'"></div>','Save private details');
+ el('scrimForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),release=new Date(f.get('release_at'));if(Number.isNaN(release.getTime())){window.toast('Choose a valid release time.');return}
+ const {error}=await supabase.from('scrim_room_secrets').upsert({scrim_id:id,room_id:f.get('room_id').trim(),room_password:f.get('room_password').trim(),updated_at:new Date().toISOString()},{onConflict:'scrim_id'});if(error){window.toast(error.message);return}
+ const {error:timeError}=await supabase.from('scrims').update({room_release_at:release.toISOString()}).eq('id',id);if(timeError){window.toast('Room saved but release time failed: '+timeError.message);return}
+ window.closeModal();window.toast('Private room details saved.');await loadData();};
+};
 async function renderCloudOrganizer(){
  const box=el("organizerList");if(!user){box.innerHTML='<div class="empty">Sign in to access organizer tools. <button class="primary" onclick="openAuth()">Sign in</button></div>';return}
  if(!profile?.organizer_approved){
@@ -142,6 +153,7 @@ async function renderCloudOrganizer(){
  if(!mine.length){box.innerHTML='<div class="empty">No scrims created yet. Create your first free-entry scrim.</div>';return}
  let out=mine.map(s=>'<div class="matchrow"><div><b>'+safe(s.name)+'</b><div class="small muted">'+safe(s.mode)+' · '+fmt(s.raw.starts_at)+'</div></div><button class="ghost" onclick="closeScrim(\''+s.id+'\')">'+(s.status==="Open"?"Close":"Reopen")+'</button></div>').join("");
  for(const s of mine){
+  out+='<div class="matchrow"><div><b>Private room details</b><div class="small muted">For confirmed players only</div></div><button class="primary" onclick="openManageRoom(\''+s.id+'\')">Manage room</button></div>';
   const {data}=await supabase.from("registrations").select("id,team_name,in_game_name,status").eq("scrim_id",s.id);
   if(data?.length){out+='<h3 style="font-size:14px;margin:18px 0 8px">'+safe(s.name)+' registrations</h3>'+data.map(r=>'<div class="matchrow"><div><b>'+safe(r.team_name)+'</b><div class="small muted">'+safe(r.in_game_name)+' · '+safe(r.status)+'</div></div><div style="display:flex;gap:6px">'+(r.status==="pending"?'<button class="primary" onclick="setRegistration(\''+r.id+'\',\'confirmed\')">Confirm</button><button class="ghost" onclick="setRegistration(\''+r.id+'\',\'rejected\')">Reject</button>': '<span class="tag">'+safe(r.status)+'</span>')+'</div></div>').join("")}
  }
