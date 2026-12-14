@@ -107,12 +107,25 @@ function renderCloudScrims(){
  }).join(""):'<div class="empty">No scrims match that search yet.</div>';
 }
 async function renderCloudRegs(){
- const host=el("myRegs");if(!user){host.innerHTML='<div class="empty">Sign in to see registrations across your devices. <button class="primary" onclick="openAuth()">Sign in</button></div>';return}
- if(!myRegistrations.length){host.innerHTML='<div class="empty">You have not joined a scrim yet.</div>';return}
+ const host=el("myRegs");
+ if(!user){host.innerHTML='<div class="empty">Sign in to see registrations across your devices. <button class="primary" onclick="openAuth()">Sign in</button></div>';return;}
+ if(!myRegistrations.length){host.innerHTML='<div class="empty">You have not joined a scrim yet.</div>';return;}
  const ids=[...new Set(myRegistrations.map(r=>r.scrim_id))];
- const {data}=await supabase.from("scrims").select("id,title,starts_at,mode,map,room_release_at").in("id",ids);
+ const {data,error}=await supabase.from("scrims").select("id,title,starts_at,mode,map,room_release_at").in("id",ids);
+ if(error){host.innerHTML='<div class="notice">Could not load registrations.</div>';return;}
  const byId=new Map((data||[]).map(s=>[s.id,s]));
- const cards=await Promise.all(myRegistrations.map(async r=>{const s=byId.get(r.scrim_id);if(!s)return '';let room='';if(r.status==='confirmed'&&s.room_release_at&&Date.now()>=new Date(s.room_release_at).getTime()){const {data:secret}=await supabase.from('scrim_room_secrets').select('room_id,room_password').eq('scrim_id',r.scrim_id).maybeSingle();room=secret?'<div class="notice"><b>Room ID:</b> '+safe(secret.room_id)+'<br><b>Room password:</b> '+safe(secret.room_password)+'</div>':'<div class="small muted">Room details are not published yet.</div>';}else if(r.status==='confirmed'&&s.room_release_at){room='<div class="small muted">Room details release: '+fmt(s.room_release_at)+'</div>';}return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div>'+room+'</div><span class="tag '+(r.status==='confirmed'?'green':'blue')+'">'+safe(r.status.toUpperCase())+'</span></div>'; }));host.innerHTML=cards.join('')||'<div class="empty">No visible registrations.</div>'return s?'<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div></div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>':''}).join("")||'<div class="empty">No visible registrations.</div>';
+ const cards=await Promise.all(myRegistrations.map(async r=>{
+  const s=byId.get(r.scrim_id);if(!s)return "";
+  let room="";
+  if(r.status==="confirmed"&&s.room_release_at&&Date.now()>=new Date(s.room_release_at).getTime()){
+   const {data:secret,error:secretError}=await supabase.from("scrim_room_secrets").select("room_id,room_password").eq("scrim_id",r.scrim_id).maybeSingle();
+   room=secretError?'<div class="small muted">Room details could not be loaded.</div>':secret?'<div class="notice"><b>Room ID:</b> '+safe(secret.room_id)+'<br><b>Room password:</b> '+safe(secret.room_password)+'</div>':'<div class="small muted">Room details are not published yet.</div>';
+  }else if(r.status==="confirmed"&&s.room_release_at){
+   room='<div class="small muted">Room details release: '+fmt(s.room_release_at)+'</div>';
+  }
+  return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div>'+room+'</div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>';
+ }));
+ host.innerHTML=cards.join("")||'<div class="empty">No visible registrations.</div>';
 }
 async function renderModeratorPanel(){
  const panel=el("moderatorPanel");
