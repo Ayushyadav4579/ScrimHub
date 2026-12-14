@@ -27,7 +27,7 @@
 <section class="view active" id="view-discover"><div class="layout"><div class="panel"><div class="sectionhead"><div><h2>Open scrims</h2><p>Find a room that fits your squad.</p></div><span class="tag green">FREE ENTRY</span></div><div class="toolbar"><input id="search" placeholder="Search scrims or map…" oninput="renderScrims()"><select id="modeFilter" onchange="renderScrims()"><option value="all">All modes</option><option>BR Squad</option><option>Clash Squad</option><option>BR Duo</option></select></div><div class="scrimlist" id="scrimList"></div></div>
 <aside class="side"><div class="panel"><div class="sectionhead"><div><h2>Next on the board</h2><p>Your upcoming schedule</p></div></div><div id="nextMatches"></div></div><div class="panel"><div class="sectionhead"><div><h2>Quick actions</h2><p>Keep your squad moving.</p></div></div><div class="quick"><button class="secondary" onclick="switchView('registrations')">My registrations <span>→</span></button><button class="secondary" onclick="openCreate()">Create a scrim <span>＋</span></button><button class="secondary" onclick="switchView('leaderboard')">View leaderboard <span>↗</span></button></div></div><div class="notice">🔒 Room IDs and passwords should only be shared privately with confirmed participants, close to match time. Never post them publicly.</div></aside></div></section>
 <section class="view" id="view-registrations"><div class="panel"><div class="sectionhead"><div><h2>My registrations</h2><p>Scrims your squad has joined on this device.</p></div></div><div id="myRegs"></div></div></section>
-<section class="view" id="view-organizer"><div class="panel"><div class="sectionhead"><div><h2>Organizer studio</h2><p>Create and manage free-entry community scrims.</p></div><button class="primary" onclick="openCreate()">＋ New scrim</button></div><div class="notice" style="margin-bottom:15px">ScrimHub uses your account and connected database. Organizer access must be approved before you can create and manage free-entry scrims.</div><div id="organizerList"></div></div></section>
+<section class="view" id="view-organizer"><div class="panel"><div class="sectionhead"><div><h2>Organizer studio</h2><p>Create and manage free-entry community scrims.</p></div><button class="primary" onclick="openCreate()">＋ New scrim</button></div><div class="notice" style="margin-bottom:15px">ScrimHub uses your account and connected database. Organizer access must be approved before you can create and manage free-entry scrims.</div><div id="moderatorPanel"></div><div id="organizerList"></div></div></section>
 <section class="view" id="view-leaderboard"><div class="panel"><div class="sectionhead"><div><h2>Community leaderboard</h2><p>Sample standings — not official game results.</p></div><span class="tag blue">SEASON 01</span></div><div id="leaderboard"></div></div></section>
 </main><div class="footer">SCRIMHUB PREVIEW · Independent community tool · Not affiliated with Garena or Free Fire.</div>
 </div>
@@ -89,7 +89,7 @@ async function loadData(){
  renderAll();
 }
 function renderAll(){
- renderCloudScrims();renderCloudRegs();renderCloudOrganizer();
+ renderCloudScrims();renderCloudRegs();renderCloudOrganizer();renderModeratorPanel();
  if(el("statScrims"))el("statScrims").textContent=String(cloudScrims.filter(s=>s.status==="Open").length).padStart(2,"0");
  if(el("statRegs"))el("statRegs").textContent=String(myRegistrations.length).padStart(2,"0");
  if(el("statTeams"))el("statTeams").textContent="—";
@@ -114,6 +114,25 @@ async function renderCloudRegs(){
  const byId=new Map((data||[]).map(s=>[s.id,s]));
  host.innerHTML=myRegistrations.map(r=>{const s=byId.get(r.scrim_id);return s?'<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div></div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>':''}).join("")||'<div class="empty">No visible registrations.</div>';
 }
+async function renderModeratorPanel(){
+ const panel=el("moderatorPanel");
+ if(!panel)return;
+ if(!user||profile?.role!=="moderator"){panel.innerHTML="";return}
+ panel.innerHTML='<div class="panel" style="margin:0 0 16px"><div class="sectionhead"><div><h2>Moderator dashboard</h2><p>Review organizer access requests.</p></div><span class="tag green">MODERATOR</span></div><div class="empty">Loading requests…</div></div>';
+ const {data,error}=await supabase.from("profiles").select("id,display_name,username,created_at").eq("organizer_requested",true).order("created_at",{ascending:true});
+ if(error){panel.innerHTML='<div class="notice">Could not load requests: '+safe(error.message)+'</div>';return}
+ const rows=data||[];
+ const content=rows.length?rows.map(p=>'<div class="matchrow"><div><b>'+safe(p.display_name||"Player")+'</b><div class="small muted">'+safe(p.username||"No username")+' · Requested '+fmt(p.created_at)+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="primary" onclick="reviewOrganizer(\''+p.id+'\',true)">Approve</button><button class="ghost" onclick="reviewOrganizer(\''+p.id+'\',false)">Reject</button></div></div>').join(""):'<div class="empty">No pending organizer requests.</div>';
+ panel.innerHTML='<div class="panel" style="margin:0 0 16px"><div class="sectionhead"><div><h2>Moderator dashboard</h2><p>'+rows.length+' pending organizer request'+(rows.length===1?"":"s")+'</p></div><span class="tag green">MODERATOR</span></div>'+content+'</div>';
+}
+window.reviewOrganizer=async function(id,approve){
+ if(!user||profile?.role!=="moderator"){window.toast("Moderator access required.");return}
+ const changes={role:approve?"organizer":"player",organizer_approved:!!approve,organizer_requested:false};
+ const {error}=await supabase.from("profiles").update(changes).eq("id",id).eq("organizer_requested",true);
+ if(error){window.toast("Could not update request: "+error.message);return}
+ window.toast(approve?"Organizer approved.":"Organizer request rejected.");
+ await loadData();
+};
 async function renderCloudOrganizer(){
  const box=el("organizerList");if(!user){box.innerHTML='<div class="empty">Sign in to access organizer tools. <button class="primary" onclick="openAuth()">Sign in</button></div>';return}
  if(!profile?.organizer_approved){
