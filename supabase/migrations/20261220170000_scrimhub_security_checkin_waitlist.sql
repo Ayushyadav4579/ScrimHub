@@ -163,10 +163,18 @@ begin
   where id = v_scrim_id
   for update;
 
+  if not found then
+    raise exception 'Scrim not found.';
+  end if;
+
   select * into v_reg
   from public.registrations
   where id = p_registration_id and user_id = auth.uid()
   for update;
+
+  if not found then
+    raise exception 'Registration not found.';
+  end if;
 
   if v_scrim.status not in ('open','full') or now() < v_scrim.check_in_opens_at
      or now() >= v_scrim.check_in_closes_at or now() >= v_scrim.starts_at then
@@ -250,6 +258,10 @@ begin
   update public.registrations
   set status = 'no_show', waitlist_position = null
   where id = p_registration_id and status = 'confirmed';
+
+  if not found then
+    raise exception 'Only a confirmed team can be marked absent.';
+  end if;
 
   if now() < v_scrim.starts_at then
     select id into v_next_id
@@ -347,6 +359,7 @@ using (
     join public.profiles p on p.id = (select auth.uid())
     where s.id = scrim_id and s.created_by = (select auth.uid()) and p.organizer_approved = true
   )
+  and status in ('pending','checked_in','waitlisted')
 )
 with check (
   status = 'rejected'
