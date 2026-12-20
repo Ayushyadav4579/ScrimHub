@@ -25,4 +25,6 @@ ScrimHub uses Supabase Auth and a shared Postgres database. The frontend uses th
 ## Important
 Leaked-password protection is an Auth Dashboard setting and is not configurable through this SQL schema. Supabase documents this feature as available on Pro plans and above; do not assume it is enabled on this project.
 
+Leaked-password protection is an Auth Dashboard setting and is not configurable through this SQL schema. Supabase documents this feature as available on Pro plans and above; do not assume it is enabled on this project.
+
 This schema is a starting point, not a complete security audit. Review policies and test with separate anon/player/organizer accounts before collecting real users' data. Do not put the Supabase service-role key in browser code. Do not collect payment credentials, passwords, or unnecessary personal information from players.
