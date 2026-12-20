@@ -21,7 +21,7 @@
 <div class="app">
 <header class="top"><div class="brand"><div class="logo">S</div><div>SCRIMHUB<small>PLAY • COMPETE • IMPROVE</small></div></div><div class="topright"><span class="pill">● Community platform</span><div class="topright"><button class="secondary" id="installBtn" hidden>Install app</button><div id="authArea"><button class="secondary" onclick="openAuth()">Sign in</button></div></div></div></header>
 <section class="hero"><div><div class="eyebrow">Your competitive hub</div><h1>Find your next<br><span style="color:var(--lime)">match point.</span></h1><p>Discover custom-room scrims, bring your squad together and keep every match organized — without noisy group chats.</p></div><button class="primary" onclick="openCreate()">＋ Host a scrim</button></section>
-<section class="stats"><div class="stat"><span>Upcoming scrims</span><strong id="statScrims">03</strong><em>OPEN</em></div><div class="stat"><span>My registrations</span><strong id="statRegs">00</strong></div><div class="stat"><span>Teams listed</span><strong id="statTeams">12</strong></div><div class="stat"><span>Community matches</span><strong id="statMatches">08</strong></div></section>
+<section class="stats"><div class="stat"><span>Upcoming scrims</span><strong id="statScrims">00</strong><em>OPEN</em></div><div class="stat"><span>My registrations</span><strong id="statRegs">00</strong></div><div class="stat"><span>Teams listed</span><strong id="statTeams">00</strong></div><div class="stat"><span>Community matches</span><strong id="statMatches">00</strong></div></section>
 <nav class="tabs" id="tabs"><button class="tab active" data-view="discover">Discover scrims</button><button class="tab" data-view="registrations">My registrations</button><button class="tab" data-view="organizer">Organizer studio</button><button class="tab" data-view="leaderboard">Leaderboard</button></nav>
 <main>
 <section class="view active" id="view-discover"><div class="layout"><div class="panel"><div class="sectionhead"><div><h2>Open scrims</h2><p>Find a room that fits your squad.</p></div><span class="tag green">COMMUNITY SCRIMS</span></div><div class="toolbar"><input id="search" placeholder="Search scrims or map…" oninput="renderScrims()"><select id="modeFilter" onchange="renderScrims()"><option value="all">All modes</option><option>BR Squad</option><option>Clash Squad</option><option>BR Duo</option></select></div><div class="scrimlist" id="scrimList"></div></div>
@@ -272,7 +272,7 @@ renderCloudScrims = function() {
   const joined=new Set(myRegistrations.map(r=>r.scrim_id));
   el("scrimList").innerHTML=list.length?list.map(s=>{
     const isJoined=joined.has(s.id);
-    const disabled=s.status!=="Open"||isJoined||new Date(s.raw.starts_at).getTime()<=Date.now();
+    const disabled=s.status!=="Open"||isJoined||new Date(s.raw.starts_at).getTime()<=Date.now()||(s.raw.check_in_closes_at&&new Date(s.raw.check_in_closes_at).getTime()<=Date.now());
     const openAt=s.raw.check_in_opens_at?new Date(s.raw.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"1 hour before start";
     return '<article class="scrim"><div><span class="tag '+(s.status==="Open"?"green":"")+'">'+safe(s.status.toUpperCase())+'</span> <span class="tag">'+safe(s.mode)+'</span><h3>'+safe(s.name)+'</h3><div class="meta"><span>◷ '+fmt(s.raw.starts_at)+' · '+safe(s.time)+'</span><span>⌖ '+safe(s.map)+'</span><span>Up to '+s.slots+' teams</span></div><div class="small muted" style="margin-top:8px">Mandatory check-in opens '+safe(openAt)+'.</div></div><div class="scrimright"><span class="spots">'+(isJoined?"Registration submitted":"No payments handled here")+'</span><button class="'+(isJoined?"secondary":"primary")+'" '+(disabled?"disabled":"")+' onclick="openJoin(\''+s.id+'\')">'+(isJoined?"Registered":s.status==="Open"?"Register":"Unavailable")+'</button></div></article>';
   }).join(""):'<div class="empty">No scrims match that search. The list will remain empty if the database is unavailable.</div>';
@@ -395,7 +395,7 @@ window.setRegistration = async function(id,status) {
 window.openJoin = function(id) {
   if(!user){window.openAuth();return;}
   const s=cloudScrims.find(x=>x.id===id);
-  if(!s || s.status!=="Open" || new Date(s.raw.starts_at).getTime()<=Date.now()){
+  if(!s || s.status!=="Open" || new Date(s.raw.starts_at).getTime()<=Date.now() || (s.raw.check_in_closes_at && new Date(s.raw.check_in_closes_at).getTime()<=Date.now())){
     window.toast("Registration is closed for this scrim.");return;
   }
   if(myRegistrations.some(r=>r.scrim_id===id)){window.toast("You have already registered for this scrim.");return;}
@@ -414,6 +414,8 @@ window.openJoin = function(id) {
     await loadData();window.switchView("registrations");
   };
 };
+
+renderLeaderboard = function() { el("leaderboard").innerHTML = '<div class="empty">No verified community results have been published yet.</div>'; };
 
 const previousModeratorPanel = renderModeratorPanel;
 renderModeratorPanel = async function() {
