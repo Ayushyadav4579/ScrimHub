@@ -290,6 +290,20 @@ using (
   or exists (select 1 from public.moderator_allowlist m where m.user_id = (select auth.uid()))
 );
 
+-- Existing upcoming manual confirmations must complete the new mandatory check-in.
+update public.registrations r
+set status = 'pending', checked_in_at = null, waitlist_position = null
+from public.scrims s
+where s.id = r.scrim_id
+  and s.starts_at > now()
+  and r.status = 'confirmed';
+
+update public.scrims s
+set status = 'open', updated_at = now()
+where s.starts_at > now()
+  and s.status = 'full'
+  and (select count(*) from public.registrations r where r.scrim_id = s.id and r.status = 'confirmed') < s.team_slots;
+
 -- Registration is an application to participate. Confirmed capacity is allocated only after check-in closes.
 drop policy if exists "Players cancel own registration" on public.registrations;
 drop policy if exists "Players and hosts update registrations" on public.registrations;
@@ -301,7 +315,7 @@ with check (
   and status = 'pending'
   and exists (
     select 1 from public.scrims s
-    where s.id = scrim_id and s.status = 'open' and s.starts_at > now()
+    where s.id = scrim_id and s.status = 'open' and s.starts_at > now() and s.check_in_closes_at > now()
   )
 );
 
@@ -408,6 +422,42 @@ using (
     join public.profiles p on p.id = (select auth.uid())
     where s.id = scrim_id and s.created_by = (select auth.uid()) and p.organizer_approved = true
   )
+);
+
+
+-- Hosts may read registrations only while their organizer approval is active.
+drop policy if exists "Players read own registrations" on public.registrations;
+create policy "Players and approved hosts read registrations"
+on public.registrations for select to authenticated
+using (
+  user_id = (select auth.uid())
+  or exists (
+    select 1 from public.scrims s
+    join public.profiles p on p.id = (select auth.uid())
+    where s.id = scrim_id and s.created_by = (select auth.uid()) and p.organizer_approved = true
+  )
+);
+
+-- A revoked organizer cannot submit results or review reports as a moderator.
+drop policy if exists "Hosts submit results" on public.match_results;
+create policy "Approved hosts submit results"
+on public.match_results for insert to authenticated
+with check (
+  submitted_by = (select auth.uid())
+  and verified = false
+  and exists (
+    select 1 from public.scrims s
+    join public.profiles p on p.id = (select auth.uid())
+    where s.id = scrim_id and s.created_by = (select auth.uid()) and p.organizer_approved = true
+  )
+);
+
+drop policy if exists "Reporters and moderators read reports" on public.reports;
+create policy "Reporters and allowlisted moderators read reports"
+on public.reports for select to authenticated
+using (
+  reporter_id = (select auth.uid())
+  or exists (select 1 from public.moderator_allowlist m where m.user_id = (select auth.uid()))
 );
 
 -- Moderators receive setup status only; room IDs and passwords are never returned by this function.
