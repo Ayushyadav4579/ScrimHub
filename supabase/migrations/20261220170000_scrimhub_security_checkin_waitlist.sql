@@ -296,19 +296,28 @@ using (
   or exists (select 1 from public.moderator_allowlist m where m.user_id = (select auth.uid()))
 );
 
--- Existing upcoming manual confirmations must complete the new mandatory check-in.
+-- Preserve already-confirmed upcoming teams, but reconcile any legacy over-capacity scrims.
+with legacy_confirmed as (
+  select r.id, r.scrim_id, s.team_slots,
+         row_number() over (partition by r.scrim_id order by r.created_at asc, r.id asc) as position
+  from public.registrations r
+  join public.scrims s on s.id = r.scrim_id
+  where s.starts_at > now() and r.status = 'confirmed'
+)
 update public.registrations r
-set status = 'pending', checked_in_at = null, waitlist_position = null
-from public.scrims s
-where s.id = r.scrim_id
-  and s.starts_at > now()
-  and r.status = 'confirmed';
+set status = case when legacy_confirmed.position <= legacy_confirmed.team_slots then 'confirmed' else 'waitlisted' end,
+    checked_in_at = coalesce(r.checked_in_at, r.created_at),
+    waitlist_position = case when legacy_confirmed.position > legacy_confirmed.team_slots then (legacy_confirmed.position - legacy_confirmed.team_slots)::integer else null end
+from legacy_confirmed
+where r.id = legacy_confirmed.id;
 
 update public.scrims s
-set status = 'open', updated_at = now()
-where s.starts_at > now()
-  and s.status = 'full'
-  and (select count(*) from public.registrations r where r.scrim_id = s.id and r.status = 'confirmed') < s.team_slots;
+set status = case
+  when (select count(*) from public.registrations r where r.scrim_id = s.id and r.status = 'confirmed') >= s.team_slots then 'full'
+  else 'open'
+end,
+updated_at = now()
+where s.starts_at > now() and s.status in ('open','full');
 
 -- Registration is an application to participate. Confirmed capacity is allocated only after check-in closes.
 drop policy if exists "Players cancel own registration" on public.registrations;
