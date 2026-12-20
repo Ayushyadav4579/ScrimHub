@@ -143,23 +143,29 @@ as $$
 declare
   v_reg public.registrations%rowtype;
   v_scrim public.scrims%rowtype;
+  v_scrim_id uuid;
 begin
   if auth.uid() is null then
     raise exception 'Sign in to check in.';
   end if;
 
-  select * into v_reg
+  select scrim_id into v_scrim_id
   from public.registrations
-  where id = p_registration_id and user_id = auth.uid()
-  for update;
+  where id = p_registration_id and user_id = auth.uid();
 
   if not found then
     raise exception 'Registration not found.';
   end if;
 
+  -- Lock the scrim first so check-in and finalization use the same lock order.
   select * into v_scrim
   from public.scrims
-  where id = v_reg.scrim_id
+  where id = v_scrim_id
+  for update;
+
+  select * into v_reg
+  from public.registrations
+  where id = p_registration_id and user_id = auth.uid()
   for update;
 
   if v_scrim.status not in ('open','full') or now() < v_scrim.check_in_opens_at
