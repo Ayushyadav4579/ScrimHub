@@ -313,7 +313,7 @@ renderCloudRegs = async function() {
       room=secret.error
         ?'<div class="small muted">Room details could not be loaded. Refresh to retry.</div>'
         :secret.data
-          ?'<div class="notice"><b>Room ID:</b> '+safe(secret.data.room_id)+'<br><b>Room password:</b> '+safe(secret.data.room_password)+'</div>'
+          ?'<div class="notice"><b>Room ID:</b> '+safe(secret.data.room_id)+'<br><button class="ghost" type="button" style="margin:6px 0 10px" onclick="copyRoomValue(this)" data-copy="'+safe(secret.data.room_id)+'">Copy room ID</button><br><b>Room password:</b> '+safe(secret.data.room_password)+'<br><button class="ghost" type="button" style="margin:6px 0 10px" onclick="copyRoomValue(this)" data-copy="'+safe(secret.data.room_password)+'">Copy password</button><div style="border-top:1px solid #45542b;margin-top:10px;padding-top:10px"><b>Open your game</b><div class="small" style="margin:5px 0 9px">Choose the version you use. ScrimHub opens the game; join the custom room manually with the details above.</div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="primary" type="button" onclick="openScrimGame(\'india\')">Open Free Fire India</button><button class="secondary" type="button" onclick="openScrimGame(\'max\')">Open Free Fire MAX</button></div></div></div>'
           :'<div class="notice">The organizer has not published the room details yet.</div>';
     } else if(r.status==="confirmed" && s.room_release_at){
       room='<div class="small muted">Room details release: '+new Date(s.room_release_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+'</div>';
@@ -416,6 +416,43 @@ window.openJoin = function(id) {
 };
 
 renderLeaderboard = function() { el("leaderboard").innerHTML = '<div class="empty">No verified community results have been published yet.</div>'; };
+
+/* Match-day helpers: open the selected installed game and copy released room credentials. */
+window.openScrimGame = function(version) {
+  const packages = {
+    india: "com.garena.game.ffi",
+    max: "com.dts.freefiremax"
+  };
+  const pkg = packages[version];
+  if (!pkg) { window.toast("Choose a supported game version."); return; }
+  // Android Chrome can resolve this launcher intent when the app is installed.
+  // This opens the game only; it does not join a private room automatically.
+  const intent = "intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=" + pkg + ";end";
+  window.location.href = intent;
+};
+window.copyRoomValue = async function(button) {
+  const value = button?.dataset?.copy || "";
+  if (!value) { window.toast("Nothing to copy."); return; }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const input = document.createElement("textarea");
+      input.value = value;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      const copied = document.execCommand("copy");
+      input.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    }
+    window.toast("Copied to clipboard.");
+  } catch (error) {
+    window.toast("Copy was blocked by your browser. Press and hold the room detail to copy it.");
+  }
+};
+
 
 const previousModeratorPanel = renderModeratorPanel;
 renderModeratorPanel = async function() {
