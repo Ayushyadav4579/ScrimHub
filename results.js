@@ -99,6 +99,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       .eq("scrim_id",scrimId).eq("match_number",1).maybeSingle();
     const {data:entries} = existing ? await supabase.from("scrim_result_entries")
       .select("registration_id,placement,kills").eq("match_id",existing.id) : {data:[]};
+    if (existing?.published) {
+      let locked = $("shResultsEditor");
+      if (!locked) { locked=document.createElement("div");locked.id="shResultsEditor";locked.className="sh-results-card";$("shResultsHost").appendChild(locked); }
+      locked.innerHTML = '<div class="sectionhead"><div><h3 style="margin:0">Published scorecard</h3><p>Unlocking temporarily removes it from the public leaderboard while you correct the entries.</p></div><button class="ghost" onclick="document.getElementById(\\'shResultsEditor\\').remove()">Close</button></div><button class="primary" onclick="window.shUnlockResults(\\''+scrimId+'\\')">Correct published results</button>';
+      locked.scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
     const byReg = new Map((entries||[]).map(e=>[e.registration_id,e]));
     const map = existing?.placement_points || Object.fromEntries(DEFAULT_PLACEMENT.map((v,i)=>[String(i+1),v]));
     const placementCSV = Array.from({length:12},(_,i)=>Number(map[String(i+1)] ?? 0)).join(",");
@@ -113,6 +120,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
     if (!panel) { panel=document.createElement("div");panel.id="shResultsEditor";panel.className="sh-results-card";$("shResultsHost").appendChild(panel); }
     panel.innerHTML = '<div class="sectionhead"><div><h3 style="margin:0">Results · '+esc(scrim.title)+'</h3><p>Confirmed teams: '+teams.length+'</p></div><button class="ghost" onclick="document.getElementById(\'shResultsEditor\').remove()">Close</button></div>'+body;
     panel.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+
+  window.shUnlockResults = async function(scrimId) {
+    const {error}=await supabase.from("scrim_result_matches").update({published:false}).eq("scrim_id",scrimId).eq("match_number",1);
+    if(error){toast("Could not unlock scorecard: "+error.message);return;}
+    toast("Scorecard unlocked for correction.");
+    await window.shOpenResultEditor(scrimId);
   };
 
   window.shSaveResults = async function(scrimId) {
