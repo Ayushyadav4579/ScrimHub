@@ -212,6 +212,20 @@ with check (
 );
 
 grant select on public.scrim_result_matches, public.scrim_result_entries to anon, authenticated;
+drop policy if exists scrim_result_entries_delete_host_draft on public.scrim_result_entries;
+create policy scrim_result_entries_delete_host_draft
+on public.scrim_result_entries for delete to authenticated
+using (
+  exists (
+    select 1 from public.scrim_result_matches m
+    join public.scrims s on s.id = m.scrim_id
+    join public.profiles p on p.id = auth.uid()
+    where m.id = match_id and m.published = false
+      and s.created_by = auth.uid() and p.organizer_approved = true
+  )
+);
+
 grant insert, update on public.scrim_result_matches, public.scrim_result_entries to authenticated;
+grant delete on public.scrim_result_entries to authenticated;
 revoke all on function public.calculate_scrim_result_entry() from public, anon, authenticated;
 revoke all on function public.guard_scrim_result_publish() from public, anon, authenticated;
