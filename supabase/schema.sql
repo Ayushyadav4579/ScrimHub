@@ -1039,7 +1039,6 @@ with check (
     select 1
     from public.registrations r
     join public.scrims s on s.id = r.scrim_id
-    join public.scrim_room_secrets rs on rs.scrim_id = s.id
     where r.scrim_id = room_issue_reports.scrim_id
       and r.user_id = auth.uid()
       and r.status = 'confirmed'
