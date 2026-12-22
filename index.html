@@ -366,7 +366,7 @@ renderCloudOrganizer = async function() {
     const opens=s.raw.check_in_opens_at?new Date(s.raw.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"60 minutes before start";
     const closes=s.raw.check_in_closes_at?new Date(s.raw.check_in_closes_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"15 minutes before start";
     out+='<div class="matchrow"><div><b>'+safe(s.name)+'</b><div class="small muted">'+safe(s.mode)+' · '+fmt(s.raw.starts_at)+' · '+s.slots+' team slots</div><div class="small muted">Check-in: '+safe(opens)+' to '+safe(closes)+'</div></div><button class="ghost" onclick="closeScrim(\''+s.id+'\')">'+(s.status==="Open"?"Close":"Reopen")+'</button></div>';
-    out+='<div class="'+(missing?"notice":"matchrow")+'" style="margin:8px 0 12px">'+(missing?"Room details incomplete. Add the room ID, password and release time before the match.":"Room details and release time are saved.")+' <button class="primary" onclick="openManageRoom(\''+s.id+'\')">Manage room</button></div>';
+    out+='<div class="'+(missing?"notice":"matchrow")+'" style="margin:8px 0 12px">'+(missing?"Room details incomplete. Add the room ID, password and release time before the match.":"Room details and release time are saved.")+' <button class="primary" onclick="openManageRoom(\''+s.id+'\')">'+(roomReady?"Correct room details":"Manage room")+'</button></div>';
     if(regResult.error){out+='<div class="notice">Could not load registrations for this scrim.</div>';continue;}
     const issues=issueResult.error?[]:(issueResult.data||[]);
     const openIssues=issues.filter(x=>x.status==="open");
