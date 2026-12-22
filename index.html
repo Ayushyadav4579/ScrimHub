@@ -97,8 +97,7 @@ async function renderCloudRegs(){
   }else if(r.status==="confirmed"&&s.room_release_at){
    room='<div class="small muted">Room details release: '+fmt(s.room_release_at)+'</div>';
   }
-  return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div>'+room+'</div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>';
- }));
+  return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div>'+room+'</div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>'; }));
  host.innerHTML=cards.join("")||'<div class="empty">No visible registrations.</div>';
 }
 async function renderModeratorPanel(){
@@ -197,8 +196,7 @@ window.openCreate=function(){
 window.openJoin=function(id){
  if(!user){window.openAuth();return}
  const s=cloudScrims.find(x=>x.id===id);if(!s||s.status!=="Open")return;
- window.showModal("Join "+s.name,'<div class="notice">Your in-game UID is shared with the organizer for registration. It is not shown on public listings.</div><div class="field"><label>In-game name</label><input name="player" required maxlength="40"></div><div class="field"><label>Player UID</label><input name="uid" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15"></div><div class="field"><label>Squad / team name</label><input name="team" required maxlength="40"></div>',"Submit registration");
- el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await supabase.from("registrations").insert({scrim_id:id,user_id:user.id,team_name:f.get("team").trim(),in_game_name:f.get("player").trim(),player_uid:f.get("uid"),status:"pending"});if(error){window.toast(error.code==="23505"?"You have already registered for this scrim.":error.message);return}window.closeModal();window.toast("Registration submitted to the organizer.");await loadData();window.switchView("registrations")};
+ window.showModal("Join "+s.name,'<div class="notice">Your in-game UID is shared with the organizer for registration. It is not shown on public listings.</div><div class="field"><label>In-game name</label><input name="player" required maxlength="40"></div><div class="field"><label>Player UID</label><input name="uid" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15"></div><div class="field"><label>Squad / team name</label><input name="team" required maxlength="40"></div>',"Submit registration"); el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await supabase.from("registrations").insert({scrim_id:id,user_id:user.id,team_name:f.get("team").trim(),in_game_name:f.get("player").trim(),player_uid:f.get("uid"),status:"pending"});if(error){window.toast(error.code==="23505"?"You have already registered for this scrim.":error.message);return}window.closeModal();window.toast("Registration submitted to the organizer.");await loadData();window.switchView("registrations")};
 };
 window.closeScrim=async function(id){const s=cloudScrims.find(x=>x.id===id);if(!s)return;const next=s.status==="Open"?"closed":"open";const {error}=await supabase.from("scrims").update({status:next}).eq("id",id);if(error)window.toast(error.message);else{window.toast("Scrim status updated.");await loadData()}};
 window.setRegistration=async function(id,status){const {error}=await supabase.from("registrations").update({status}).eq("id",id);if(error)window.toast(error.message);else{window.toast("Registration "+status+".");await loadData()}};
@@ -297,8 +295,7 @@ renderCloudRegs = async function() {
     if(r.status==="pending" && now>=opens && now<closes){
       action='<button class="primary" onclick="checkInRegistration(\''+r.id+'\')">Check in now</button>';
     } else if(r.status==="pending" && now<opens){
-      action='<div class="small muted">Check-in opens '+new Date(s.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+'.</div>';
-    } else if(r.status==="pending" && now>=closes){
+      action='<div class="small muted">Check-in opens '+new Date(s.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+'.</div>';    } else if(r.status==="pending" && now>=closes){
       action='<div class="small muted">Check-in deadline passed. ScrimHub is finalizing slots.</div>';
     } else if(r.status==="checked_in"){
       action='<div class="small muted">Check-in received. Slot allocation is being finalized.</div>';
@@ -397,8 +394,7 @@ window.setRegistration = async function(id,status) {
   if(status==="confirmed"){window.toast("Players are confirmed only after mandatory check-in.");return;}
   if(status==="no_show"){
     const {error}=await supabase.rpc("mark_registration_absent",{p_registration_id:id});
-    if(error){window.toast(error.message);return;}
-    window.toast("Team marked absent. The next waiting team was promoted when possible.");
+    if(error){window.toast(error.message);return;}    window.toast("Team marked absent. The next waiting team was promoted when possible.");
   } else if(status==="rejected"){
     const {error}=await supabase.from("registrations").update({status:"rejected"}).eq("id",id);
     if(error){window.toast(error.message);return;}
@@ -504,4 +500,5 @@ if("serviceWorker" in navigator){
  });
 }
 </script>
+<script type="module" src="/results.js"></script>
 </body></html>
