@@ -1,5 +1,5 @@
-const CACHE_NAME="scrimhub-shell-v8";
-const APP_SHELL=["/","/index.html","/manifest.webmanifest","/icons/icon.svg","/offline.html"];
+const CACHE_NAME="scrimhub-shell-v9";
+const APP_SHELL=["/","/index.html","/manifest.webmanifest","/icons/icon.svg","/results.js","/offline.html"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
 });
