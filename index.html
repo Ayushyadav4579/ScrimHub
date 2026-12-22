@@ -26,7 +26,7 @@
 <main>
 <section class="view active" id="view-discover"><div class="layout"><div class="panel"><div class="sectionhead"><div><h2>Open scrims</h2><p>Find a room that fits your squad.</p></div><span class="tag green">COMMUNITY SCRIMS</span></div><div class="toolbar"><input id="search" placeholder="Search scrims or map…" oninput="renderScrims()"><select id="modeFilter" onchange="renderScrims()"><option value="all">All modes</option><option>BR Squad</option><option>Clash Squad</option><option>BR Duo</option></select></div><div class="scrimlist" id="scrimList"></div></div>
 <aside class="side"><div class="panel"><div class="sectionhead"><div><h2>Next on the board</h2><p>Your upcoming schedule</p></div></div><div id="nextMatches"></div></div><div class="panel"><div class="sectionhead"><div><h2>Quick actions</h2><p>Keep your squad moving.</p></div></div><div class="quick"><button class="secondary" onclick="switchView('registrations')">My registrations <span>→</span></button><button class="secondary" onclick="openCreate()">Create a scrim <span>＋</span></button><button class="secondary" onclick="switchView('leaderboard')">View leaderboard <span>↗</span></button></div></div><div class="notice">🔒 Room IDs and passwords should only be shared privately with confirmed participants, close to match time. Never post them publicly.</div></aside></div></section>
-<section class="view" id="view-registrations"><div class="panel"><div class="sectionhead"><div><h2>My registrations</h2><p>Scrims your squad has joined on this device.</p></div></div><div id="myRegs"></div></div></section>
+<section class="view" id="view-registrations"><div class="panel"><div class="sectionhead"><div><h2>My registrations</h2><p>Scrims your squad has joined on this device.</p></div></div><div class="notice" style="margin-bottom:14px"><b>How ScrimHub works</b><ol style="margin:8px 0 0;padding-left:19px"><li>Register your squad before registration closes.</li><li>Open <b>My registrations</b> and check in during the 60-to-15-minute-before-match window.</li><li>Wait for your status to change to <b>Confirmed</b>; registration alone does not reserve a slot.</li><li>The organizer sets a room-details release time. Once released, the Room ID and password appear here automatically.</li><li>Copy both details, open Free Fire or Free Fire MAX yourself, and join the custom room manually.</li></ol><div class="small" style="margin-top:9px">Keep this page available near match time. ScrimHub currently shows updates inside the app; background push notifications are not enabled.</div></div><div id="myRegs"></div></div></section>
 <section class="view" id="view-organizer"><div class="panel"><div class="sectionhead"><div><h2>Organizer studio</h2><p>Create and manage community scrims.</p></div><button class="primary" onclick="openCreate()">＋ New scrim</button></div><div class="notice" style="margin-bottom:15px">ScrimHub uses your account and connected database. Organizer access must be approved before you can create and manage community scrims.</div><div id="moderatorPanel"></div><div id="organizerList"></div></div></section>
 <section class="view" id="view-leaderboard"><div class="panel"><div class="sectionhead"><div><h2>Community leaderboard</h2><p>Verified community results only.</p></div><span class="tag blue">SEASON 01</span></div><div id="leaderboard"></div></div></section>
 </main><div class="footer">SCRIMHUB PREVIEW · Independent community tool · Not affiliated with Garena or Free Fire.</div>
@@ -125,11 +125,11 @@ window.openManageRoom=async function(id){
  const {data}=await supabase.from('scrim_room_secrets').select('room_id,room_password').eq('scrim_id',id).maybeSingle();
  const {data:meta}=await supabase.from('scrims').select('room_release_at').eq('id',id).maybeSingle();
  const d=meta&&meta.room_release_at?new Date(meta.room_release_at):new Date(Date.now()+900000);const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
- window.showModal('Private room details','<div class="notice">Only the host and confirmed players can access these details after the release time.</div><div class="field"><label>Room ID</label><input name="room_id" required maxlength="40" value="'+safe(data&&data.room_id||'')+'"></div><div class="field"><label>Room password</label><input name="room_password" required maxlength="80" value="'+safe(data&&data.room_password||'')+'"></div><div class="field"><label>Release date and time</label><input name="release_at" type="datetime-local" required value="'+local+'"></div>','Save private details');
- el('scrimForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),release=new Date(f.get('release_at'));if(Number.isNaN(release.getTime())){window.toast('Choose a valid release time.');return}
- const {error}=await supabase.from('scrim_room_secrets').upsert({scrim_id:id,room_id:f.get('room_id').trim(),room_password:f.get('room_password').trim(),updated_at:new Date().toISOString()},{onConflict:'scrim_id'});if(error){window.toast(error.message);return}
+ window.showModal('Check and publish room details','<div class="notice">Before saving, open the selected game and double-check the Room ID and password. ScrimHub can check that fields are present and contain no spaces, but it cannot verify that a room exists or that its password works. Only confirmed players can see these details after release.</div><div class="field"><label>Room ID</label><input name="room_id" required maxlength="40" pattern="\\S+" title="Enter the room ID without spaces." value="'+safe(data&&data.room_id||'')+'"></div><div class="field"><label>Room password</label><input name="room_password" required maxlength="80" pattern="\\S+" title="Enter the password without spaces." value="'+safe(data&&data.room_password||'')+'"></div><div class="field"><label>Release date and time</label><input name="release_at" type="datetime-local" required value="'+local+'"></div><label style="display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#d6e1ec;margin-top:12px"><input type="checkbox" name="host_confirm" required style="margin-top:2px"> I have checked the game version, Room ID and password, and confirm these details are intended for this scrim.</label>','Save checked details');
+ el('scrimForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),roomId=String(f.get('room_id')||'').trim(),password=String(f.get('room_password')||'').trim(),release=new Date(f.get('release_at'));if(!roomId||!password||/\\s/.test(roomId)||/\\s/.test(password)){window.toast('Room ID and password must be filled in without spaces.');return}if(!f.get('host_confirm')){window.toast('Confirm that you checked the room details first.');return}if(Number.isNaN(release.getTime())){window.toast('Choose a valid release time.');return}
+ const {error}=await supabase.from('scrim_room_secrets').upsert({scrim_id:id,room_id:roomId,room_password:password,updated_at:new Date().toISOString()},{onConflict:'scrim_id'});if(error){window.toast(error.message);return}
  const {error:timeError}=await supabase.from('scrims').update({room_release_at:release.toISOString()}).eq('id',id);if(timeError){window.toast('Room saved but release time failed: '+timeError.message);return}
- window.closeModal();window.toast('Private room details saved.');await loadData();};
+ window.closeModal();window.toast('Checked room details saved. Players will see them at the release time.');await loadData();};
 };
 async function renderCloudOrganizer(){
  const box=el("organizerList");if(!user){box.innerHTML='<div class="empty">Sign in to access organizer tools. <button class="primary" onclick="openAuth()">Sign in</button></div>';return}
@@ -313,16 +313,28 @@ renderCloudRegs = async function() {
       room=secret.error
         ?'<div class="small muted">Room details could not be loaded. Refresh to retry.</div>'
         :secret.data
-          ?'<div class="notice"><b>Room ID:</b> '+safe(secret.data.room_id)+'<br><button class="ghost" type="button" style="margin:6px 0 10px" onclick="copyRoomValue(this)" data-copy="'+safe(secret.data.room_id)+'">Copy room ID</button><br><b>Room password:</b> '+safe(secret.data.room_password)+'<br><button class="ghost" type="button" style="margin:6px 0 10px" onclick="copyRoomValue(this)" data-copy="'+safe(secret.data.room_password)+'">Copy password</button><div class="small" style="border-top:1px solid #45542b;margin-top:10px;padding-top:10px">Open your game separately, then join this custom room using the details above. ScrimHub does not automatically join the room.</div></div>'
-          :'<div class="notice">The organizer has not published the room details yet.</div>';
+          ?'<div class="notice"><b>Room ID:</b> '+safe(secret.data.room_id)+'<br><button class="ghost" type="button" style="margin:6px 0 10px" onclick="copyRoomValue(this)" data-copy="'+safe(secret.data.room_id)+'">Copy room ID</button><br><b>Room password:</b> '+safe(secret.data.room_password)+'<br><button class="ghost" type="button" style="margin:6px 0 10px" onclick="copyRoomValue(this)" data-copy="'+safe(secret.data.room_password)+'">Copy password</button><div class="small" style="border-top:1px solid #45542b;margin-top:10px;padding-top:10px">Open your selected game separately, then enter this custom room manually. ScrimHub cannot verify the credentials with the game.</div><button class="ghost" type="button" style="margin-top:10px" onclick="reportRoomIssue(\\''+r.scrim_id+'\\')">Room ID or password not working?</button></div>'
+          :'<div class="notice">The organizer has not published the room details yet. You can report missing details below.</div>';
     } else if(r.status==="confirmed" && s.room_release_at){
       room='<div class="small muted">Room details release: '+new Date(s.room_release_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+'</div>';
     } else if(r.status==="confirmed"){
       room='<div class="notice">The organizer has not set a room-details release time yet.</div>';
     }
-    return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status.replaceAll("_"," "))+'</div>'+action+room+'</div><span class="tag '+(r.status==="confirmed"?"green":r.status==="waitlisted"?"blue":"")+'">'+safe(r.status.toUpperCase().replaceAll("_"," "))+'</span></div>';
+    const timeline='<div class="small muted" style="margin:10px 0 6px"><b>Match readiness</b><br>1. Registration submitted · 2. Check in '+(s.check_in_opens_at?'from '+new Date(s.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):'during the check-in window')+' · 3. Slot status: '+safe(r.status.replaceAll("_"," "))+' · 4. Room details: '+(s.room_release_at?new Date(s.room_release_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):'not scheduled by organizer')+'</div>';
+    return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status.replaceAll("_"," "))+'</div>'+timeline+action+room+'</div><span class="tag '+(r.status==="confirmed"?"green":r.status==="waitlisted"?"blue":"")+'">'+safe(r.status.toUpperCase().replaceAll("_"," "))+'</span></div>';
   }));
   host.innerHTML=cards.join("")||'<div class="empty">No visible registrations.</div>';
+};
+
+window.reportRoomIssue = function(scrimId) {
+  if(!user){window.openAuth();return;}
+  window.showModal("Report a room problem",'<div class="notice">This report goes to the scrim organizer and moderators. Do not include your password or other private account details.</div><div class="field"><label>What went wrong?</label><select name="issue_type" required><option value="room_not_found">Room ID does not find a room</option><option value="wrong_password">Password is not accepted</option><option value="details_missing">Room details are missing</option><option value="other">Other problem</option></select></div><div class="field"><label>Extra information (optional)</label><input name="message" maxlength="500" placeholder="Describe the issue without sharing passwords"></div>',"Send report");
+  el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await supabase.from("room_issue_reports").insert({scrim_id:scrimId,reporter_id:user.id,issue_type:f.get("issue_type"),message:String(f.get("message")||"").trim()});if(error){window.toast("Could not send report: "+error.message);return;}window.closeModal();window.toast("Room issue sent to the organizer and moderators.");await loadData();};
+};
+window.resolveRoomIssue = async function(reportId) {
+  const {error}=await supabase.from("room_issue_reports").update({status:"resolved",updated_at:new Date().toISOString()}).eq("id",reportId);
+  if(error){window.toast("Could not update report: "+error.message);return;}
+  window.toast("Room issue marked resolved.");await loadData();
 };
 
 window.checkInRegistration = async function(id) {
@@ -344,9 +356,10 @@ renderCloudOrganizer = async function() {
   if(!mine.length){box.innerHTML='<div class="empty">No scrims created yet. Create your first community scrim.</div>';return;}
   let out="";
   for(const s of mine){
-    const [secretResult,regResult]=await Promise.all([
+    const [secretResult,regResult,issueResult]=await Promise.all([
       supabase.from("scrim_room_secrets").select("scrim_id").eq("scrim_id",s.id).maybeSingle(),
-      supabase.from("registrations").select("id,team_name,in_game_name,status,checked_in_at,waitlist_position").eq("scrim_id",s.id).order("created_at",{ascending:true})
+      supabase.from("registrations").select("id,team_name,in_game_name,status,checked_in_at,waitlist_position").eq("scrim_id",s.id).order("created_at",{ascending:true}),
+      supabase.from("room_issue_reports").select("id,issue_type,message,status,created_at").eq("scrim_id",s.id).order("created_at",{ascending:false})
     ]);
     const roomReady=!!secretResult.data && !!s.raw.room_release_at;
     const missing=secretResult.error || !roomReady;
@@ -355,6 +368,11 @@ renderCloudOrganizer = async function() {
     out+='<div class="matchrow"><div><b>'+safe(s.name)+'</b><div class="small muted">'+safe(s.mode)+' · '+fmt(s.raw.starts_at)+' · '+s.slots+' team slots</div><div class="small muted">Check-in: '+safe(opens)+' to '+safe(closes)+'</div></div><button class="ghost" onclick="closeScrim(\''+s.id+'\')">'+(s.status==="Open"?"Close":"Reopen")+'</button></div>';
     out+='<div class="'+(missing?"notice":"matchrow")+'" style="margin:8px 0 12px">'+(missing?"Room details incomplete. Add the room ID, password and release time before the match.":"Room details and release time are saved.")+' <button class="primary" onclick="openManageRoom(\''+s.id+'\')">Manage room</button></div>';
     if(regResult.error){out+='<div class="notice">Could not load registrations for this scrim.</div>';continue;}
+    const issues=issueResult.error?[]:(issueResult.data||[]);
+    const openIssues=issues.filter(x=>x.status==="open");
+    if(openIssues.length){
+      out+='<div class="notice" style="margin:8px 0"><b>Player room reports · '+openIssues.length+' open</b>'+openIssues.map(x=>'<div class="matchrow"><div><b>'+safe(({room_not_found:"Room ID not found",wrong_password:"Password rejected",details_missing:"Room details missing",other:"Other issue"})[x.issue_type]||"Room issue")+'</b><div class="small muted">'+safe(x.message||"No extra details")+' · '+fmt(x.created_at)+'</div></div><button class="ghost" onclick="resolveRoomIssue(\\''+x.id+'\\')">Mark resolved</button></div>').join("")+'</div>';
+    }
     const rows=regResult.data||[];
     const checked=rows.filter(r=>["checked_in","confirmed","waitlisted"].includes(r.status)).length;
     const confirmed=rows.filter(r=>r.status==="confirmed").length;
