@@ -165,6 +165,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
   async function refreshPublished() {
     const target=$("leaderboard");
     if (!target) return;
+    publishedCards = [];
     const {data:matches,error}=await supabase.from("scrim_result_matches")
       .select("id,scrim_id,match_number,created_at,updated_at")
       .eq("published",true).order("updated_at",{ascending:false}).limit(30);
@@ -260,8 +261,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
   ensureStyles();
   const organizer = $("organizerList");
   if (organizer) new MutationObserver(() => mountOrganizer()).observe(organizer,{childList:true,subtree:false});
-  const leaderboard = $("leaderboard");
-  if (leaderboard) new MutationObserver(() => { if (currentUser !== null) refreshPublished(); }).observe(leaderboard,{childList:true,subtree:false});
   supabase.auth.onAuthStateChange(() => setTimeout(refreshContext,0));
   refreshContext();
   setInterval(()=>{if(document.visibilityState==="visible")refreshContext();},60000);
