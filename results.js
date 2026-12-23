@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 (() => {
   const supabase = createClient(
     "https://uzzrgwpagrcwspfbabnj.supabase.co",
-    "sb_publishable_RxIR32A0kSyDv9L9NSzRCg_wguphfZX"
+    "sb_publishable_RxIR32A0kSyDvL9YNSzRCg_wguphfZX"
   );
   const DEFAULT_PLACEMENT = [12,9,8,7,6,5,4,3,2,1,0,0];
   const $ = (id) => document.getElementById(id);
