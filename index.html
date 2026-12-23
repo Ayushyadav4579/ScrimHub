@@ -382,6 +382,7 @@ renderCloudOrganizer = async function() {
     const checked=rows.filter(r=>["checked_in","confirmed","waitlisted"].includes(r.status)).length;
     const confirmed=rows.filter(r=>r.status==="confirmed").length;
     out+='<div class="small muted" style="margin:8px 0">Registrations: '+rows.length+' · Checked in: '+checked+' · Confirmed: '+confirmed+'/'+s.slots+'</div>';
+    out+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px"><button class="ghost" type="button" onclick="copyOrganizerWhatsApp(\\'registration\\',\\''+s.id+'\\')">Copy registration message</button><button class="ghost" type="button" onclick="copyOrganizerWhatsApp(\\'checkin\\',\\''+s.id+'\\')">Copy check-in reminder</button><button class="ghost" type="button" onclick="copyOrganizerWhatsApp(\\'slots\\',\\''+s.id+'\\')">Copy confirmed slots</button></div>';
     if(rows.length){
       out+='<h3 style="font-size:14px;margin:14px 0 8px">'+safe(s.name)+' registrations</h3>';
       out+=rows.map(r=>{
@@ -412,6 +413,54 @@ window.setRegistration = async function(id,status) {
     return;
   }
   await loadData();
+};
+
+window.copyOrganizerWhatsApp = async function(kind,scrimId) {
+  if(!user){window.openAuth();return;}
+  const scrim=cloudScrims.find(item=>item.id===scrimId);
+  if(!scrim){window.toast("Scrim not found. Refresh and try again.");return;}
+  const raw=scrim.raw||{};
+  const when=raw.starts_at?new Date(raw.starts_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"Time to be announced";
+  const map=scrim.map||raw.map||"To be announced";
+  let message="";
+  if(kind==="registration"){
+    message="*"+scrim.name+"*\\n";
+    message+="*"+(scrim.mode||"Scrim")+"* · Map: "+map+"\\n";
+    message+="Date & time: "+when+"\\n";
+    message+="Team capacity: "+(scrim.slots||"To be announced")+"\\n\\n";
+    message+="Register and check the match details on ScrimHub: "+window.location.origin+"\\n";
+    message+="Please register in the app and complete mandatory check-in during the displayed check-in window. Registration alone does not guarantee a slot.";
+  } else if(kind==="checkin"){
+    const opens=raw.check_in_opens_at?new Date(raw.check_in_opens_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"60 minutes before match start";
+    const closes=raw.check_in_closes_at?new Date(raw.check_in_closes_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"15 minutes before match start";
+    message="*Check-in reminder — "+scrim.name+"*\\n";
+    message+="Check-in is now open (or opens at): "+opens+"\\n";
+    message+="Deadline: "+closes+"\\n\\n";
+    message+="Open ScrimHub → My registrations and tap *Check in now*. Registration without check-in does not reserve a slot: "+window.location.origin;
+  } else if(kind==="slots"){
+    const result=await supabase.from("registrations").select("team_name").eq("scrim_id",scrimId).eq("status","confirmed").order("created_at",{ascending:true});
+    if(result.error){window.toast("Could not load confirmed teams: "+result.error.message);return;}
+    const teams=result.data||[];
+    message="*Confirmed slots — "+scrim.name+"*\\n";
+    message+=teams.length?teams.map((team,index)=>"Slot "+(index+1)+": "+(team.team_name||"Team")).join("\\n"):"No teams are confirmed yet.";
+    message+="\\n\\n*Powered by ScrimHub*";
+  } else {
+    window.toast("Unknown message type.");return;
+  }
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(message);
+    }else{
+      const field=document.createElement("textarea");
+      field.value=message;field.style.position="fixed";field.style.opacity="0";
+      document.body.appendChild(field);field.select();
+      const copied=document.execCommand("copy");field.remove();
+      if(!copied)throw new Error("Clipboard unavailable");
+    }
+    window.toast(kind==="registration"?"Registration message copied.":kind==="checkin"?"Check-in reminder copied.":"Confirmed slots copied. Paste it into WhatsApp.");
+  }catch(error){
+    window.toast("Copy was blocked by your browser. Try again or copy the text manually.");
+  }
 };
 
 window.applyRulesPreset=function(preset){
