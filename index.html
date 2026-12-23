@@ -280,7 +280,7 @@ renderCloudScrims = function() {
     const isJoined=joined.has(s.id);
     const disabled=s.status!=="Open"||isJoined||new Date(s.raw.starts_at).getTime()<=Date.now()||(s.raw.check_in_closes_at&&new Date(s.raw.check_in_closes_at).getTime()<=Date.now());
     const openAt=s.raw.check_in_opens_at?new Date(s.raw.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"1 hour before start";
-    return '<article class="scrim"><div><span class="tag '+(s.status==="Open"?"green":"")+'">'+safe(s.status.toUpperCase())+'</span> <span class="tag">'+safe(s.mode)+'</span><h3>'+safe(s.name)+'</h3><div class="meta"><span>◷ '+fmt(s.raw.starts_at)+' · '+safe(s.time)+'</span><span>⌖ '+safe(s.map)+'</span><span>Up to '+s.slots+' teams</span></div><div class="small muted" style="margin-top:8px">Mandatory check-in opens '+safe(openAt)+'.</div></div><div class="scrimright"><span class="spots">'+(isJoined?"Registration submitted":"No payments handled here")+'</span><button class="'+(isJoined?"secondary":"primary")+'" '+(disabled?"disabled":"")+' onclick="openJoin(\''+s.id+'\')">'+(isJoined?"Registered":s.status==="Open"?"Register":"Unavailable")+'</button></div></article>';
+    return '<article class="scrim"><div><span class="tag '+(s.status==="Open"?"green":"")+'">'+safe(s.status.toUpperCase())+'</span> <span class="tag">'+safe(s.mode)+'</span><h3>'+safe(s.name)+'</h3><div class="meta"><span>◷ '+fmt(s.raw.starts_at)+' · '+safe(s.time)+'</span><span>⌖ '+safe(s.map)+'</span><span>Up to '+s.slots+' teams</span></div><div class="small muted" style="margin-top:8px">Mandatory check-in opens '+safe(openAt)+'.</div><div class="small muted" style="margin-top:6px"><b>Room rules:</b> '+ruleSummary(s.raw.room_rules)+'</div></div><div class="scrimright"><span class="spots">'+(isJoined?"Registration submitted":"No payments handled here")+'</span><button class="'+(isJoined?"secondary":"primary")+'" '+(disabled?"disabled":"")+' onclick="openJoin(\''+s.id+'\')">'+(isJoined?"Registered":s.status==="Open"?"Register":"Unavailable")+'</button></div></article>';
   }).join(""):'<div class="empty">No scrims match that search. The list will remain empty if the database is unavailable.</div>';
 };
 
@@ -290,7 +290,7 @@ renderCloudRegs = async function() {
   if(!myRegistrations.length){host.innerHTML='<div class="empty">You have not registered for a scrim yet.</div>';return;}
   const ids=[...new Set(myRegistrations.map(r=>r.scrim_id))];
   const {data,error}=await supabase.from("scrims")
-    .select("id,title,starts_at,mode,map,room_release_at,check_in_opens_at,check_in_closes_at")
+    .select("id,title,starts_at,mode,map,room_release_at,check_in_opens_at,check_in_closes_at,room_rules")
     .in("id",ids);
   if(error){host.innerHTML='<div class="notice">Registrations are saved, but scrim details could not be loaded. Refresh to retry.</div>';return;}
   const byId=new Map((data||[]).map(s=>[s.id,s]));
@@ -326,7 +326,7 @@ renderCloudRegs = async function() {
       room='<div class="notice">The organizer has not set a room-details release time yet.</div>';
     }
     const timeline='<div class="small muted" style="margin:10px 0 6px"><b>Match readiness</b><br>1. Registration submitted · 2. Check in '+(s.check_in_opens_at?'from '+new Date(s.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):'during the check-in window')+' · 3. Slot status: '+safe(r.status.replaceAll("_"," "))+' · 4. Room details: '+(s.room_release_at?new Date(s.room_release_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):'not scheduled by organizer')+'</div>';
-    return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status.replaceAll("_"," "))+'</div>'+timeline+action+room+'</div><span class="tag '+(r.status==="confirmed"?"green":r.status==="waitlisted"?"blue":"")+'">'+safe(r.status.toUpperCase().replaceAll("_"," "))+'</span></div>';
+    return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status.replaceAll("_"," "))+'</div><div class="small muted" style="margin-top:6px"><b>Organizer-declared rules:</b> '+ruleSummary(s.room_rules)+'</div>'+timeline+action+room+'</div><span class="tag '+(r.status==="confirmed"?"green":r.status==="waitlisted"?"blue":"")+'">'+safe(r.status.toUpperCase().replaceAll("_"," "))+'</span></div>';
   }));
   host.innerHTML=cards.join("")||'<div class="empty">No visible registrations.</div>';
 };
