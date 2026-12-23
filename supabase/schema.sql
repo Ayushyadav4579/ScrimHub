@@ -24,6 +24,7 @@ create table if not exists public.scrims (
   team_slots integer not null check (team_slots between 2 and 48),
   status text not null default 'open' check (status in ('draft','open','full','closed','completed','cancelled')),
   free_entry boolean not null default true check (free_entry = true),
+  room_rules jsonb not null default '{}'::jsonb check (jsonb_typeof(room_rules) = 'object'),
   room_release_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
