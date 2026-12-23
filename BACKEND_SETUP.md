@@ -18,6 +18,7 @@ ScrimHub uses Supabase Auth and a shared Postgres database. The frontend uses th
 - Teams must check in from 60 minutes until 15 minutes before the match. Unchecked registrations are automatically released at the deadline; checked-in teams are allocated within capacity and the rest are waitlisted.
 - Supabase Cron finalizes check-in deadlines every minute. Confirmed teams marked absent before match start release their slot to the next waiting team.
 - Profiles are visible only to their owner and allowlisted moderators.
+- Each scrim stores organiser-declared room rules in `scrims.room_rules` (JSONB); players can review them before registering and in My Registrations. These declarations do not change or verify Free Fire room settings.
 - Result rows are public only after verification.
 - Reports are private to the reporter and moderators.
 - ScrimHub does not collect entry fees or payouts. Paid-entry and payout features are not enabled.
