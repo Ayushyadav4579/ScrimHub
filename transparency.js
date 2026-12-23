@@ -88,9 +88,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
     const ownReports = await supabase.from("match_feedback_reports")
       .select("id,report_type,message,status,organizer_response,created_at")
       .eq("reporter_id",user.id).order("created_at",{ascending:false}).limit(20);
-    if (!ownReports.error && ownReports.data?.length && !host.querySelector("#shMyTransparencyReports")) {
-      const panel=document.createElement("section");
-      panel.id="shMyTransparencyReports";
+    if (!ownReports.error && ownReports.data?.length) {
+      let panel=host.querySelector("#shMyTransparencyReports");
+      if(!panel){panel=document.createElement("section");panel.id="shMyTransparencyReports";host.appendChild(panel);}
       panel.className="sh-transparency";
       panel.innerHTML='<h3>My match reports</h3><small>Follow the organiser and moderator response here.</small>';
       ownReports.data.forEach(report=>{
@@ -100,23 +100,20 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
         item.innerHTML='<b>'+esc(type)+'</b> <span class="sh-status">'+esc(report.status.replaceAll("_"," "))+'</span><p>'+esc(report.message)+' · '+fmt(report.created_at)+'</p>'+(report.organizer_response?'<small>Organiser response: '+esc(report.organizer_response)+'</small>':'<small>Awaiting organiser response or moderator review.</small>');
         panel.appendChild(item);
       });
-      host.appendChild(panel);
     }
   }
 
   async function renderOrganizerTransparency() {
     const host = $("organizerList");
     if (!host || !user || !profile?.organizer_approved) return;
-    if (host.querySelector("#shOrganizerTransparency")) return;
     const { data: scrims, error } = await supabase.from("scrims")
       .select("id,title,status,starts_at,created_by")
       .eq("created_by", user.id).order("starts_at",{ascending:false});
     if (error || !scrims?.length) return;
-    const panel = document.createElement("section");
-    panel.id = "shOrganizerTransparency";
+    let panel = host.querySelector("#shOrganizerTransparency");
+    if(!panel){panel=document.createElement("section");panel.id="shOrganizerTransparency";host.appendChild(panel);}
     panel.className = "sh-transparency";
     panel.innerHTML = '<h3>Match Transparency Studio</h3><small>Track match completion, published results and player concerns. These are activity records, not independent verification of organiser conduct or external payments.</small>';
-    host.appendChild(panel);
     for (const scrim of scrims) {
       const [regs, reports, results] = await Promise.all([
         supabase.from("registrations").select("id,status").eq("scrim_id",scrim.id),
@@ -166,7 +163,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
   async function renderModeratorReview() {
     const host = $("moderatorPanel");
     if (!host || profile?.role !== "moderator") return;
-    if (host.querySelector("#shModeratorTransparency")) return;
     const {data:reports,error} = await supabase.from("match_feedback_reports")
       .select("id,scrim_id,report_type,message,status,organizer_response,created_at")
       .neq("status","resolved").order("created_at",{ascending:false}).limit(50);
@@ -174,8 +170,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
     const ids=[...new Set(reports.map(r=>r.scrim_id))];
     const {data:scrims}=await supabase.from("scrims").select("id,title").in("id",ids);
     const titles=new Map((scrims||[]).map(s=>[s.id,s.title]));
-    const panel=document.createElement("section");
-    panel.id="shModeratorTransparency";
+    let panel=host.querySelector("#shModeratorTransparency");
+    if(!panel){panel=document.createElement("section");panel.id="shModeratorTransparency";host.appendChild(panel);}
     panel.className="sh-transparency";
     panel.innerHTML='<h3>Match transparency review · '+reports.length+' open</h3><small>Reports are visible only to the reporter, relevant organiser and moderators.</small>';
     for(const report of reports) {
@@ -188,7 +184,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       resolve.onclick=()=>updateStatus(report.id,"resolved");
       item.append(review,resolve); panel.appendChild(item);
     }
-    host.appendChild(panel);
   }
 
   async function updateStatus(id,status) {
