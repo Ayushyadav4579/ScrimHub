@@ -45,6 +45,14 @@ const localDate=iso=>{const d=new Date(iso);return [d.getFullYear(),String(d.get
 const localTime=iso=>{const d=new Date(iso);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const fmt=iso=>new Date(iso).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ruleSummary = r => {
+ const x=r||{};
+ const labels=[["gun_attributes","Gun attributes"],["event_gameplay","Event gameplay"],["pets","Pets"],["character_skills","Character skills"],["vehicles","Vehicles"],["airdrops","Airdrops"],["revival","Revival"]];
+ const values=labels.map(([k,n])=>n+": "+(x[k]==="enabled"?"Enabled":x[k]==="disabled"?"Disabled":"Not specified"));
+ if(x.other_rules) values.push("Other: "+x.other_rules);
+ return values.map(safe).join(" · ");
+};
+
 const modeOptions=["BR Squad","Clash Squad","BR Duo","BR Solo"];
 function mapScrim(s){return {id:s.id,name:s.title,mode:s.mode,map:s.map,date:localDate(s.starts_at),time:localTime(s.starts_at),slots:s.team_slots,filled:0,host:"Community host",status:s.status==="open"?"Open":s.status==="full"?"Full":s.status==="completed"?"Completed":s.status==="cancelled"?"Cancelled":"Closed",created:s.created_by===user?.id,raw:s}}
 function authUI(){
@@ -77,7 +85,7 @@ function renderCloudScrims(){
  const joined=new Set(myRegistrations.map(r=>r.scrim_id));
  el("scrimList").innerHTML=list.length?list.map(s=>{
   const isJoined=joined.has(s.id),disabled=s.status!=="Open"||isJoined;
-  return '<article class="scrim"><div><span class="tag '+(s.status==="Open"?"green":"")+'">'+safe(s.status.toUpperCase())+'</span> <span class="tag">'+safe(s.mode)+'</span><h3>'+safe(s.name)+'</h3><div class="meta"><span>◷ '+fmt(s.raw.starts_at)+' · '+safe(s.time)+'</span><span>⌖ '+safe(s.map)+'</span><span>Up to '+s.slots+' teams</span></div></div><div class="scrimright"><span class="spots">'+(isJoined?"Registration submitted":"No payments handled here")+'</span><button class="'+(isJoined?"secondary":"primary")+'" '+(disabled?"disabled":"")+' onclick="openJoin(\''+s.id+'\')">'+(isJoined?"Joined":s.status==="Open"?"Join scrim":s.status)+'</button></div></article>';
+  return '<article class="scrim"><div><span class="tag '+(s.status==="Open"?"green":"")+'">'+safe(s.status.toUpperCase())+'</span> <span class="tag">'+safe(s.mode)+'</span><h3>'+safe(s.name)+'</h3><div class="meta"><span>◷ '+fmt(s.raw.starts_at)+' · '+safe(s.time)+'</span><span>⌖ '+safe(s.map)+'</span><span>Up to '+s.slots+' teams</span></div><div class="small muted" style="margin-top:8px"><b>Room rules:</b> '+ruleSummary(s.raw.room_rules)+'</div></div><div class="scrimright"><span class="spots">'+(isJoined?"Registration submitted":"No payments handled here")+'</span><button class="'+(isJoined?"secondary":"primary")+'" '+(disabled?"disabled":"")+' onclick="openJoin(\''+s.id+'\')">'+(isJoined?"Joined":s.status==="Open"?"Join scrim":s.status)+'</button></div></article>';
  }).join(""):'<div class="empty">No scrims match that search yet.</div>';
 }
 async function renderCloudRegs(){
@@ -85,7 +93,7 @@ async function renderCloudRegs(){
  if(!user){host.innerHTML='<div class="empty">Sign in to see registrations across your devices. <button class="primary" onclick="openAuth()">Sign in</button></div>';return;}
  if(!myRegistrations.length){host.innerHTML='<div class="empty">You have not joined a scrim yet.</div>';return;}
  const ids=[...new Set(myRegistrations.map(r=>r.scrim_id))];
- const {data,error}=await supabase.from("scrims").select("id,title,starts_at,mode,map,room_release_at").in("id",ids);
+ const {data,error}=await supabase.from("scrims").select("id,title,starts_at,mode,map,room_release_at,room_rules").in("id",ids);
  if(error){host.innerHTML='<div class="notice">Could not load registrations.</div>';return;}
  const byId=new Map((data||[]).map(s=>[s.id,s]));
  const cards=await Promise.all(myRegistrations.map(async r=>{
@@ -97,7 +105,7 @@ async function renderCloudRegs(){
   }else if(r.status==="confirmed"&&s.room_release_at){
    room='<div class="small muted">Room details release: '+fmt(s.room_release_at)+'</div>';
   }
-  return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div>'+room+'</div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>'; }));
+  return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div><div class="small muted" style="margin-top:6px"><b>Organizer-declared rules:</b> '+ruleSummary(s.room_rules)+'</div>'+room+'</div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>'; }));
  host.innerHTML=cards.join("")||'<div class="empty">No visible registrations.</div>';
 }
 async function renderModeratorPanel(){
@@ -190,8 +198,8 @@ async function refreshSession(){
 window.openCreate=function(){
  if(!user){window.openAuth();return}
  if(!profile?.organizer_approved){window.toast("Request organizer access first.");window.switchView("organizer");return}
- window.showModal("Host a scrim",'<div class="notice">ScrimHub does not collect entry fees or payouts. Paid-entry and payout tools are not enabled.</div><div class="field"><label>Scrim name</label><input name="name" required maxlength="60"></div><div class="formgrid"><div class="field"><label>Mode</label><select name="mode">'+modeOptions.map(x=>'<option>'+x+'</option>').join("")+'</select></div><div class="field"><label>Map</label><select name="map"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option><option>Nexterra</option></select></div><div class="field"><label>Date</label><input name="date" type="date" min="'+new Date().toISOString().slice(0,10)+'" required></div><div class="field"><label>Start time</label><input name="time" type="time" required></div><div class="field"><label>Team slots</label><select name="slots"><option>8</option><option selected>12</option><option>16</option><option>24</option></select></div></div>',"Create scrim");
- el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),starts_at=new Date(f.get("date")+"T"+f.get("time")).toISOString();const {error}=await supabase.from("scrims").insert({created_by:user.id,title:f.get("name").trim(),mode:f.get("mode"),map:f.get("map"),starts_at,team_slots:Number(f.get("slots")),status:"open",free_entry:true});if(error){window.toast(error.message);return}window.closeModal();window.toast("Scrim published to the community.");await loadData();window.switchView("organizer")};
+ window.showModal("Host a scrim",'<div class="notice">ScrimHub does not collect entry fees or payouts. Paid-entry and payout tools are not enabled.</div><div class="field"><label>Scrim name</label><input name="name" required maxlength="60"></div><div class="formgrid"><div class="field"><label>Mode</label><select name="mode">'+modeOptions.map(x=>'<option>'+x+'</option>').join("")+'</select></div><div class="field"><label>Map</label><select name="map"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option><option>Nexterra</option></select></div><div class="field"><label>Date</label><input name="date" type="date" min="'+new Date().toISOString().slice(0,10)+'" required></div><div class="field"><label>Start time</label><input name="time" type="time" required></div><div class="field"><label>Team slots</label><select name="slots"><option>8</option><option selected>12</option><option>16</option><option>24</option></select></div></div><div class="panel" style="padding:14px;margin-top:10px"><div class="sectionhead"><div><h2>Match Rules Studio</h2><p>Choose the settings players should follow.</p></div></div><div class="notice">These are organiser-declared rules. Check the custom-room settings in Free Fire before publishing; ScrimHub cannot verify or change them.</div><div class="field"><label>Quick preset</label><select id="rulesPreset" onchange="applyRulesPreset(this.value)"><option value="custom">Custom / not specified</option><option value="competitive">Competitive — no pets or character skills</option><option value="open">Open — listed features enabled</option></select></div><div class="formgrid"><div class="field"><label>Gun attributes</label><select name="gun_attributes"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Event gameplay</label><select name="event_gameplay"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Pets</label><select name="pets"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Character skills</label><select name="character_skills"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Vehicles</label><select name="vehicles"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Airdrops</label><select name="airdrops"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Revival</label><select name="revival"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div></div><div class="field"><label>Other restrictions / special rules</label><textarea name="other_rules" maxlength="600" rows="3" placeholder="Add tournament-specific instructions or restrictions."></textarea></div></div>',"Create scrim");
+ el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),starts_at=new Date(f.get("date")+"T"+f.get("time")).toISOString();const room_rules={gun_attributes:f.get("gun_attributes"),event_gameplay:f.get("event_gameplay"),pets:f.get("pets"),character_skills:f.get("character_skills"),vehicles:f.get("vehicles"),airdrops:f.get("airdrops"),revival:f.get("revival"),other_rules:String(f.get("other_rules")||"").trim()};const {error}=await supabase.from("scrims").insert({created_by:user.id,title:f.get("name").trim(),mode:f.get("mode"),map:f.get("map"),starts_at,team_slots:Number(f.get("slots")),status:"open",free_entry:true,room_rules});if(error){window.toast(error.message);return}window.closeModal();window.toast("Scrim published with its declared room rules.");await loadData();window.switchView("organizer")};
 };
 window.openJoin=function(id){
  if(!user){window.openAuth();return}
@@ -406,6 +414,15 @@ window.setRegistration = async function(id,status) {
   await loadData();
 };
 
+window.applyRulesPreset=function(preset){
+ const values=preset==="competitive"
+  ?{gun_attributes:"disabled",event_gameplay:"disabled",pets:"disabled",character_skills:"disabled",vehicles:"enabled",airdrops:"enabled",revival:"disabled"}
+  :preset==="open"
+  ?{gun_attributes:"enabled",event_gameplay:"enabled",pets:"enabled",character_skills:"enabled",vehicles:"enabled",airdrops:"enabled",revival:"enabled"}
+  :{gun_attributes:"not_specified",event_gameplay:"not_specified",pets:"not_specified",character_skills:"not_specified",vehicles:"not_specified",airdrops:"not_specified",revival:"not_specified"};
+ Object.entries(values).forEach(([name,value])=>{const field=document.querySelector('[name="'+name+'"]');if(field)field.value=value;});
+};
+
 window.openJoin = function(id) {
   if(!user){window.openAuth();return;}
   const s=cloudScrims.find(x=>x.id===id);
@@ -414,7 +431,7 @@ window.openJoin = function(id) {
   }
   if(myRegistrations.some(r=>r.scrim_id===id)){window.toast("You have already registered for this scrim.");return;}
   window.showModal("Register for "+s.name,
-    '<div class="notice">Registration alone does not reserve a confirmed slot. Every team must check in during the check-in window. Teams that miss the deadline are automatically released and waiting teams can be promoted.</div><div class="field"><label>In-game name</label><input name="player" required maxlength="40"></div><div class="field"><label>Player UID</label><input name="uid" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15"></div><div class="field"><label>Squad / team name</label><input name="team" required maxlength="40"></div>',
+    '<div class="notice"><b>Registration & check-in</b><br>Registration alone does not reserve a confirmed slot. Every team must check in during the check-in window. Teams that miss the deadline are automatically released and waiting teams can be promoted.</div><div class="notice"><b>Organizer-declared room rules</b><br>'+ruleSummary(s.raw.room_rules)+'</div><div class="field"><label>In-game name</label><input name="player" required maxlength="40"></div><div class="field"><label>Player UID</label><input name="uid" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15"></div><div class="field"><label>Squad / team name</label><input name="team" required maxlength="40"></div>',
     "Submit registration");
   el("scrimForm").onsubmit=async e=>{
     e.preventDefault();
