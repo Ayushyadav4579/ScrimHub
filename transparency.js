@@ -37,11 +37,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
     mount.innerHTML = `
       <div class="sh-transparency">
         <h3>Report a match or results issue</h3>
-        <small>Visible only to you, the organiser and moderators. Never include passwords, phone numbers or private account details.</small>
+        <small>Visible only to you, the organiser and moderators. Describe the advertised prize terms and what happened; do not include payment screenshots, bank details, UPI IDs, passwords or phone numbers.</small>
         <select data-report-type style="width:100%;margin-top:8px;background:#0c141e;color:#f4f7fb;border:1px solid #2b3c4f;border-radius:9px;padding:9px">
           <option value="result_correction">Incorrect or missing result</option>
           <option value="match_status">Match status or scheduling</option>
           <option value="organizer_conduct">Organiser conduct</option>
+          <option value="prize_dispute">Advertised prize not distributed</option>
           <option value="other">Other concern</option>
         </select>
         <textarea data-report-message rows="3" maxlength="700" placeholder="Describe what happened (max 700 characters)"></textarea>
