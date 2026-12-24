@@ -203,11 +203,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       item.append(review,resolve);
       if(report.report_type==="prize_dispute" && report.status==="under_review" && owners.get(report.scrim_id)){
         const suspend=document.createElement("button");
-        suspend.textContent="Suspend organiser hosting";
+        suspend.textContent="Revoke organiser approval";
         suspend.onclick=()=>suspendOrganizerForPrizeDispute(report.scrim_id);
         item.appendChild(suspend);
         const note=document.createElement("small");
-        note.textContent="Use only after reviewing the report and organiser response. This revokes organiser approval; it does not decide whether a prize was legally owed or paid.";
+        note.textContent="Use only after reviewing the report and organiser response. Revoking approval also removes access to manage all existing scrims and room details; check upcoming matches first. This does not decide whether a prize was owed or paid.";
         item.appendChild(note);
       }
       panel.appendChild(item);
@@ -216,7 +216,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 
   async function suspendOrganizerForPrizeDispute(scrimId) {
     if(!user || profile?.role!=="moderator"){toast("Moderator access required.");return;}
-    if(!window.confirm("Suspend this organiser's hosting approval after reviewing the prize-dispute report and their response? This prevents new organiser actions but does not resolve any external payment dispute."))return;
+    if(!window.confirm("Revoke this organiser's approval after reviewing the prize-dispute report and their response? This removes their ability to create or manage all scrims, including existing room details. Check upcoming matches first. This does not resolve any external payment dispute."))return;
     const {data:scrim,error:lookupError}=await supabase.from("scrims").select("created_by").eq("id",scrimId).maybeSingle();
     if(lookupError || !scrim?.created_by){toast("Could not identify the organiser.");return;}
     const {data:changed,error}=await supabase.from("profiles")
@@ -225,7 +225,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       .select("id").maybeSingle();
     if(error){toast("Could not suspend organiser access: "+error.message);return;}
     if(!changed){toast("Organiser approval is already inactive or could not be changed.");return;}
-    toast("Organiser approval suspended. The report remains under moderator review.");
+    toast("Organiser approval revoked. The report remains under moderator review.");
     await renderAll();
   }
 
