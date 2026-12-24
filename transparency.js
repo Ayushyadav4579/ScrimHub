@@ -169,8 +169,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       .neq("status","resolved").order("created_at",{ascending:false}).limit(50);
     if (error || !reports?.length) return;
     const ids=[...new Set(reports.map(r=>r.scrim_id))];
-    const {data:scrims}=await supabase.from("scrims").select("id,title").in("id",ids);
+    const {data:scrims}=await supabase.from("scrims").select("id,title,created_by").in("id",ids);
     const titles=new Map((scrims||[]).map(s=>[s.id,s.title]));
+    const owners=new Map((scrims||[]).map(s=>[s.id,s.created_by]));
     let panel=host.querySelector("#shModeratorTransparency");
     if(!panel){panel=document.createElement("section");panel.id="shModeratorTransparency";host.appendChild(panel);}
     panel.className="sh-transparency";
@@ -183,8 +184,33 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       review.onclick=()=>updateStatus(report.id,"under_review");
       const resolve=document.createElement("button"); resolve.className="primary"; resolve.textContent="Resolve report";
       resolve.onclick=()=>updateStatus(report.id,"resolved");
-      item.append(review,resolve); panel.appendChild(item);
+      item.append(review,resolve);
+      if(report.report_type==="prize_dispute" && report.status==="under_review" && owners.get(report.scrim_id)){
+        const suspend=document.createElement("button");
+        suspend.textContent="Suspend organiser hosting";
+        suspend.onclick=()=>suspendOrganizerForPrizeDispute(report.scrim_id);
+        item.appendChild(suspend);
+        const note=document.createElement("small");
+        note.textContent="Use only after reviewing the report and organiser response. This revokes organiser approval; it does not decide whether a prize was legally owed or paid.";
+        item.appendChild(note);
+      }
+      panel.appendChild(item);
     }
+  }
+
+  async function suspendOrganizerForPrizeDispute(scrimId) {
+    if(!user || profile?.role!=="moderator"){toast("Moderator access required.");return;}
+    if(!window.confirm("Suspend this organiser's hosting approval after reviewing the prize-dispute report and their response? This prevents new organiser actions but does not resolve any external payment dispute."))return;
+    const {data:scrim,error:lookupError}=await supabase.from("scrims").select("created_by").eq("id",scrimId).maybeSingle();
+    if(lookupError || !scrim?.created_by){toast("Could not identify the organiser.");return;}
+    const {data:changed,error}=await supabase.from("profiles")
+      .update({role:"player",organizer_approved:false,organizer_requested:false})
+      .eq("id",scrim.created_by).eq("role","organizer").eq("organizer_approved",true)
+      .select("id").maybeSingle();
+    if(error){toast("Could not suspend organiser access: "+error.message);return;}
+    if(!changed){toast("Organiser approval is already inactive or could not be changed.");return;}
+    toast("Organiser approval suspended. The report remains under moderator review.");
+    await renderAll();
   }
 
   async function updateStatus(id,status) {
