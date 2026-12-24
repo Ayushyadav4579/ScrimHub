@@ -106,7 +106,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 
   async function renderOrganizerTransparency() {
     const host = $("organizerList");
-    if (!host || !user || !profile?.organizer_approved) return;
+    if (!host) return;
+    if (!user || !profile?.organizer_approved) {
+      host.querySelector("#shOrganizerTransparency")?.remove();
+      return;
+    }
     const { data: scrims, error } = await supabase.from("scrims")
       .select("id,title,status,starts_at,created_by")
       .eq("created_by", user.id).order("starts_at",{ascending:false});
@@ -163,11 +167,23 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 
   async function renderModeratorReview() {
     const host = $("moderatorPanel");
-    if (!host || profile?.role !== "moderator") return;
+    if (!host) return;
+    if (profile?.role !== "moderator") {
+      host.querySelector("#shModeratorTransparency")?.remove();
+      return;
+    }
     const {data:reports,error} = await supabase.from("match_feedback_reports")
       .select("id,scrim_id,report_type,message,status,organizer_response,created_at")
       .neq("status","resolved").order("created_at",{ascending:false}).limit(50);
-    if (error || !reports?.length) return;
+    if (error) {
+      const existing=host.querySelector("#shModeratorTransparency");
+      if(existing) existing.innerHTML='<h3>Match transparency review</h3><small>Could not load reports. Refresh and try again.</small>';
+      return;
+    }
+    if (!reports?.length) {
+      host.querySelector("#shModeratorTransparency")?.remove();
+      return;
+    }
     const ids=[...new Set(reports.map(r=>r.scrim_id))];
     const {data:scrims}=await supabase.from("scrims").select("id,title,created_by").in("id",ids);
     const titles=new Map((scrims||[]).map(s=>[s.id,s.title]));
