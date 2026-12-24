@@ -188,7 +188,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       return;
     }
     if (!matches?.length) {
-      target.innerHTML='<div class="empty">No verified community results have been published yet.</div>';
+      target.innerHTML='<div class="empty">No community results have been published yet.</div>';
       return;
     }
     const ids=[...new Set(matches.map(m=>m.scrim_id))];
