@@ -36,11 +36,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
     if (!user) { window.openAuth?.(); return; }
     mount.innerHTML = `
       <div class="sh-transparency">
-        <h3>Report a match or results issue</h3>
+        <h3>Report a room or match issue</h3>
         <small>Visible only to you, the organiser and moderators. Describe the advertised prize terms and what happened; do not include payment screenshots, bank details, UPI IDs, passwords or phone numbers.</small>
         <select data-report-type style="width:100%;margin-top:8px;background:#0c141e;color:#f4f7fb;border:1px solid #2b3c4f;border-radius:9px;padding:9px">
           <option value="result_correction">Incorrect or missing result</option>
           <option value="match_status">Match status or scheduling</option>
+          <option value="missing_room">Room missing at match time</option>
+          <option value="fake_room">Room ID/password appears invalid or misleading</option>
           <option value="organizer_conduct">Organiser conduct</option>
           <option value="prize_dispute">Advertised prize not distributed</option>
           <option value="other">Other concern</option>
@@ -81,7 +83,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       button.className = "ghost";
       button.type = "button";
       button.dataset.shReportButton = "1";
-      button.textContent = "Report a match or results issue";
+      button.textContent = "Report a room or match issue";
       button.onclick = () => reportForm(registration.scrim_id, mount);
       mount.appendChild(button);
       card.firstElementChild?.appendChild(mount);
@@ -95,7 +97,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       panel.className="sh-transparency";
       panel.innerHTML='<h3>My match reports</h3><small>Follow the organiser and moderator response here.</small>';
       ownReports.data.forEach(report=>{
-        const type=({result_correction:"Result correction",match_status:"Match status",organizer_conduct:"Organiser conduct",prize_dispute:"Advertised prize not distributed",other:"Other concern"})[report.report_type]||"Player concern";
+        const type=({result_correction:"Result correction",match_status:"Match status",missing_room:"Room missing at match time",fake_room:"Room details appear invalid",organizer_conduct:"Organiser conduct",prize_dispute:"Advertised prize not distributed",other:"Other concern"})[report.report_type]||"Player concern";
         const item=document.createElement("div");
         item.className="sh-report";
         item.innerHTML='<b>'+esc(type)+'</b> <span class="sh-status">'+esc(report.status.replaceAll("_"," "))+'</span><p>'+esc(report.message)+' · '+fmt(report.created_at)+'</p>'+(report.organizer_response?'<small>Organiser response: '+esc(report.organizer_response)+'</small>':'<small>Awaiting organiser response or moderator review.</small>');
@@ -135,7 +137,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
       card.innerHTML = '<b>'+esc(scrim.title)+'</b><p>Match: '+esc(stage)+' · Registrations: '+rows.length+' · Confirmed: '+rows.filter(r=>r.status==="confirmed").length+' · Published scorecards: '+published+' · Open reports: '+open.length+'</p>';
       if (open.length) {
         for (const report of open) {
-          const type = ({result_correction:"Result correction",match_status:"Match status",organizer_conduct:"Organiser conduct",prize_dispute:"Advertised prize not distributed",other:"Other concern"})[report.report_type] || "Player concern";
+          const type = ({result_correction:"Result correction",match_status:"Match status",missing_room:"Room missing at match time",fake_room:"Room details appear invalid",organizer_conduct:"Organiser conduct",prize_dispute:"Advertised prize not distributed",other:"Other concern"})[report.report_type] || "Player concern";
           const item = document.createElement("div");
           item.className = "sh-report";
           item.innerHTML = '<b>'+esc(type)+'</b> <span class="sh-status">'+esc(report.status.replaceAll("_"," "))+'</span><p>'+esc(report.message)+' · '+fmt(report.created_at)+'</p>';
