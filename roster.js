@@ -35,16 +35,18 @@ window.openJoin = async function(scrimId) {
   const rows = Array.from({length:count}, (_, index) => `
     <div class="panel" style="padding:13px;margin:10px 0">
       <b>Player ${index + 1}${index === 0 ? " · Captain's roster entry" : ""}</b>
-      <div class="field"><label>In-game name (manual review)</label>
-        <input name="player_name_${index}" required minlength="2" maxlength="40" autocomplete="off">
+      <div class="field"><label>In-game name</label>
+        <input id="player-name-${index}" name="player_name_${index}" required minlength="2" maxlength="40" autocomplete="off">
       </div>
-      <div class="field"><label>Free Fire UID (format checked; not API-verified)</label>
-        <input name="player_uid_${index}" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15" autocomplete="off">
+      <div class="field"><label>Free Fire UID</label>
+        <input id="player-uid-${index}" name="player_uid_${index}" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15" autocomplete="off">
+        <button type="button" class="secondary" style="margin-top:8px" onclick="lookupFreeFireProfile(${index})">Look up Free Fire profile</button>
+        <div id="player-lookup-${index}" class="small muted" role="status" aria-live="polite" style="margin-top:7px">Optional profile lookup · India region (IND)</div>
       </div>
     </div>`).join("");
 
   window.showModal("Register roster · " + scrim.title, `
-    <div class="notice"><b>UID verification status: API provider not connected.</b><br>ScrimHub currently checks UID format and prevents duplicate UIDs within this scrim, but it cannot look up a live Free Fire profile, auto-fill or lock the IGN, check account level, or check ban status. Enter the in-game name accurately; the organiser will compare the roster with the lobby manually. Solo requires 1 player, Duo 2, and Squad 4.</div>
+    <div class="notice"><b>Optional Free Fire profile lookup</b><br>Use the lookup button after entering each UID to preview the returned IGN, level, region and guild. This uses an unofficial third-party service and may be unavailable. Profile data can be outdated and does not prove account ownership or ban status. Organisers must still compare the roster with the in-game lobby. Solo requires 1 player, Duo 2, and Squad 4.</div>
     <div class="field"><label>Squad / entry name</label>
       <input name="team" required minlength="2" maxlength="40" autocomplete="off">
     </div>
@@ -82,6 +84,55 @@ window.openJoin = async function(scrimId) {
     window.render?.();
     window.switchView?.("registrations");
   };
+};
+
+window.lookupFreeFireProfile = async function(index) {
+  const uidField = $("player-uid-" + index);
+  const nameField = $("player-name-" + index);
+  const output = $("player-lookup-" + index);
+  const uid = String(uidField?.value || "").trim();
+  if (!/^[0-9]{5,15}$/.test(uid)) {
+    if (output) output.textContent = "Enter a valid 5–15 digit UID first.";
+    uidField?.focus();
+    return;
+  }
+  const button = output?.previousElementSibling;
+  if (button) { button.disabled = true; button.textContent = "Looking up…"; }
+  if (output) output.textContent = "Contacting the profile provider…";
+  try {
+    const response = await fetch("/api/freefire/profile?uid=" + encodeURIComponent(uid) + "&region=IND", {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      cache: "no-store"
+    });
+    let payload;
+    try { payload = await response.json(); }
+    catch { throw new Error("The profile provider returned an unreadable response."); }
+    if (!response.ok || !payload?.ok || !payload?.profile) {
+      throw new Error(payload?.message || payload?.error || "Profile lookup is temporarily unavailable.");
+    }
+    const profile = payload.profile;
+    if (String(profile.uid) !== uid || !profile.nickname) {
+      throw new Error("The provider response did not contain a matching player profile.");
+    }
+    nameField.value = String(profile.nickname).slice(0, 40);
+    const details = [
+      "IGN: " + profile.nickname,
+      "Level: " + (profile.level ?? "Not provided"),
+      "Region: " + (profile.region || "Not provided"),
+      "Guild: " + (profile.guild || "No guild / not provided")
+    ];
+    if (profile.brRankPoints != null) details.push("BR points: " + profile.brRankPoints);
+    output.textContent = "Profile loaded. Confirm the IGN in-game before submitting. " + details.join(" · ");
+    output.classList.remove("muted");
+  } catch (error) {
+    if (output) {
+      output.textContent = (error?.message || "Profile lookup failed.") +
+        " You can still enter the IGN manually; the organiser will review it in the lobby.";
+    }
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Look up Free Fire profile"; }
+  }
 };
 
 window.setRosterVerification = async function(playerId, status) {
@@ -156,7 +207,7 @@ async function renderRosterStudio() {
           <div style="min-width:0">
             <b>${player.slot_no}. ${escapeHtml(player.in_game_name)}</b>
             <div class="small muted">UID: ${escapeHtml(player.player_uid)}</div>
-            <div class="small muted">Lobby review: ${escapeHtml(player.verification_status)} · UID API: not checked</div>
+            <div class="small muted">Lobby review: ${escapeHtml(player.verification_status)} · profile preview is not retained</div>
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
             <button class="secondary" onclick="setRosterVerification('${player.id}','matched')">Lobby matched</button>
@@ -183,7 +234,7 @@ async function renderRosterStudio() {
           </div>
           <span class="tag blue">MANUAL UID CHECK</span>
         </div>
-        <div class="notice"><b>Live UID API: not connected.</b> These UIDs are not verified against Garena or a third-party profile service. Compare each registered name and UID with the in-game lobby where visible. Mark a player as Matched only after manual review. A name match alone is not proof of account ownership. ScrimHub cannot inspect the live game or remove players from the room.</div>
+        <div class="notice"><b>Profile lookup is optional and may be unavailable.</b> Captain profile previews are not saved as proof of identity. Compare each registered name and UID with the in-game lobby where visible. Mark a player as Matched only after manual review. A name match alone is not proof of account ownership. ScrimHub cannot inspect the live game or remove players from the room.</div>
         <div class="field">
           <label>Lobby screenshot (processed on this device)</label>
           <input id="lobbyShot-${scrim.id}" type="file" accept="image/*">
@@ -309,7 +360,7 @@ async function renderCaptainRosterSummary() {
     summary.style.marginTop = "14px";
     root.appendChild(summary);
   }
-  summary.innerHTML = '<div class="sectionhead"><div><h2>Your submitted rosters</h2><p>Private details visible to you and the relevant organiser. UID API verification is not available yet.</p></div></div>' +
+  summary.innerHTML = '<div class="sectionhead"><div><h2>Your submitted rosters</h2><p>Private details visible to you and the relevant organiser. Optional profile lookup may be used during registration; it does not replace manual lobby review.</p></div></div>' +
     registrations.map(reg => {
       const teamPlayers = (roster || []).filter(player => player.registration_id === reg.id);
       return '<div class="matchrow"><div><b>' + escapeHtml(reg.team_name) + '</b>' +
