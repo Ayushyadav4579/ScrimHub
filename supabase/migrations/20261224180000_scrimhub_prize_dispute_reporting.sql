@@ -1,0 +1,1 @@
+alter table public.match_feedback_reports drop constraint if exists match_feedback_reports_report_type_check; alter table public.match_feedback_reports add constraint match_feedback_reports_report_type_check check (report_type in ('result_correction','match_status','organizer_conduct','prize_dispute','other'));

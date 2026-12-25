@@ -21,45 +21,19 @@
 <div class="app">
 <header class="top"><div class="brand"><div class="logo">S</div><div>SCRIMHUB<small>PLAY • COMPETE • IMPROVE</small></div></div><div class="topright"><span class="pill">● Community platform</span><div class="topright"><button class="secondary" id="installBtn" hidden>Install app</button><div id="authArea"><button class="secondary" onclick="openAuth()">Sign in</button></div></div></div></header>
 <section class="hero"><div><div class="eyebrow">Your competitive hub</div><h1>Find your next<br><span style="color:var(--lime)">match point.</span></h1><p>Discover custom-room scrims, bring your squad together and keep every match organized — without noisy group chats.</p></div><button class="primary" onclick="openCreate()">＋ Host a scrim</button></section>
-<section class="stats"><div class="stat"><span>Upcoming scrims</span><strong id="statScrims">03</strong><em>OPEN</em></div><div class="stat"><span>My registrations</span><strong id="statRegs">00</strong></div><div class="stat"><span>Teams listed</span><strong id="statTeams">12</strong></div><div class="stat"><span>Community matches</span><strong id="statMatches">08</strong></div></section>
+<section class="stats"><div class="stat"><span>Upcoming scrims</span><strong id="statScrims">00</strong><em>OPEN</em></div><div class="stat"><span>My registrations</span><strong id="statRegs">00</strong></div><div class="stat"><span>Teams listed</span><strong id="statTeams">00</strong></div><div class="stat"><span>Community matches</span><strong id="statMatches">00</strong></div></section>
 <nav class="tabs" id="tabs"><button class="tab active" data-view="discover">Discover scrims</button><button class="tab" data-view="registrations">My registrations</button><button class="tab" data-view="organizer">Organizer studio</button><button class="tab" data-view="leaderboard">Leaderboard</button></nav>
 <main>
-<section class="view active" id="view-discover"><div class="layout"><div class="panel"><div class="sectionhead"><div><h2>Open scrims</h2><p>Find a room that fits your squad.</p></div><span class="tag green">FREE ENTRY</span></div><div class="toolbar"><input id="search" placeholder="Search scrims or map…" oninput="renderScrims()"><select id="modeFilter" onchange="renderScrims()"><option value="all">All modes</option><option>BR Squad</option><option>Clash Squad</option><option>BR Duo</option></select></div><div class="scrimlist" id="scrimList"></div></div>
+<section class="view active" id="view-discover"><div class="layout"><div class="panel"><div class="sectionhead"><div><h2>Open scrims</h2><p>Find a room that fits your squad.</p></div><span class="tag green">COMMUNITY SCRIMS</span></div><div class="toolbar"><input id="search" placeholder="Search scrims or map…" oninput="renderScrims()"><select id="modeFilter" onchange="renderScrims()"><option value="all">All modes</option><option>BR Squad</option><option>Clash Squad</option><option>BR Duo</option><option>BR Solo</option></select></div><div class="scrimlist" id="scrimList"></div></div>
 <aside class="side"><div class="panel"><div class="sectionhead"><div><h2>Next on the board</h2><p>Your upcoming schedule</p></div></div><div id="nextMatches"></div></div><div class="panel"><div class="sectionhead"><div><h2>Quick actions</h2><p>Keep your squad moving.</p></div></div><div class="quick"><button class="secondary" onclick="switchView('registrations')">My registrations <span>→</span></button><button class="secondary" onclick="openCreate()">Create a scrim <span>＋</span></button><button class="secondary" onclick="switchView('leaderboard')">View leaderboard <span>↗</span></button></div></div><div class="notice">🔒 Room IDs and passwords should only be shared privately with confirmed participants, close to match time. Never post them publicly.</div></aside></div></section>
-<section class="view" id="view-registrations"><div class="panel"><div class="sectionhead"><div><h2>My registrations</h2><p>Scrims your squad has joined on this device.</p></div></div><div id="myRegs"></div></div></section>
-<section class="view" id="view-organizer"><div class="panel"><div class="sectionhead"><div><h2>Organizer studio</h2><p>Create and manage free-entry community scrims.</p></div><button class="primary" onclick="openCreate()">＋ New scrim</button></div><div class="notice" style="margin-bottom:15px">ScrimHub uses your account and connected database. Organizer access must be approved before you can create and manage free-entry scrims.</div><div id="moderatorPanel"></div><div id="organizerList"></div></div></section>
-<section class="view" id="view-leaderboard"><div class="panel"><div class="sectionhead"><div><h2>Community leaderboard</h2><p>Sample standings — not official game results.</p></div><span class="tag blue">SEASON 01</span></div><div id="leaderboard"></div></div></section>
+<section class="view" id="view-registrations"><div class="panel"><div class="sectionhead"><div><h2>My registrations</h2><p>Scrims your squad has joined on this device.</p></div></div><div class="notice" style="margin-bottom:14px"><b>How ScrimHub works</b><ol style="margin:8px 0 0;padding-left:19px"><li>Register your squad before registration closes.</li><li>Open <b>My registrations</b> and check in during the 60-to-15-minute-before-match window.</li><li>Wait for your status to change to <b>Confirmed</b>; registration alone does not reserve a slot.</li><li>The organizer sets a room-details release time. Once released, the Room ID and password appear here automatically.</li><li>Copy both details, open Free Fire or Free Fire MAX yourself, and join the custom room manually.</li></ol><div class="small" style="margin-top:9px">Keep this page available near match time. ScrimHub currently shows updates inside the app; background push notifications are not enabled.</div></div><div id="myRegs"></div></div></section>
+<section class="view" id="view-organizer"><div class="panel"><div class="sectionhead"><div><h2>Organizer studio</h2><p>Create and manage community scrims.</p></div><button class="primary" onclick="openCreate()">＋ New scrim</button></div><div class="notice" style="margin-bottom:15px">ScrimHub uses your account and connected database. Organizer access must be approved before you can create and manage community scrims.</div><div id="moderatorPanel"></div><div id="organizerList"></div></div></section>
+<section class="view" id="view-leaderboard"><div class="panel"><div class="sectionhead"><div><h2>Community leaderboard</h2><p>Verified community results only.</p></div><span class="tag blue">SEASON 01</span></div><div id="leaderboard"></div></div></section>
 </main><div class="footer">SCRIMHUB PREVIEW · Independent community tool · Not affiliated with Garena or Free Fire.</div>
 </div>
 <nav class="mobilebar"><button class="active" data-view="discover"><b>⌕</b>Discover</button><button data-view="registrations"><b>▣</b>My scrims</button><button data-view="organizer"><b>＋</b>Host</button><button data-view="leaderboard"><b>♜</b>Ranks</button></nav>
 <div class="modalback" id="modalBack" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Create a scrim</h2><button class="close" onclick="closeModal()">×</button></div><form id="scrimForm"><div id="formContent"></div><div class="modalactions"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary" type="submit" id="formSubmit">Create scrim</button></div></form></div></div><div class="toast" id="toast"></div>
-<script>
-const seed=[
-{id:"SH-104",name:"Night Owls Showdown",mode:"BR Squad",map:"Bermuda",date:"2026-12-12",time:"20:30",slots:12,filled:7,host:"Nova Esports",status:"Open",created:false},
-{id:"SH-105",name:"Rush Hour CS",mode:"Clash Squad",map:"Bermuda",date:"2026-12-13",time:"19:00",slots:8,filled:5,host:"Zone Masters",status:"Open",created:false},
-{id:"SH-106",name:"Weekend Duo Cup",mode:"BR Duo",map:"Purgatory",date:"2026-12-14",time:"18:30",slots:12,filled:3,host:"Drop Zone",status:"Open",created:false}
-];
-let scrims=JSON.parse(localStorage.getItem("sh_scrims")||"null")||seed;
-let regs=JSON.parse(localStorage.getItem("sh_regs")||"[]");
-let editingId=null;
-const save=()=>{localStorage.setItem("sh_scrims",JSON.stringify(scrims));localStorage.setItem("sh_regs",JSON.stringify(regs));};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dateFmt=d=>new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
-function render(){renderScrims();renderRegs();renderOrganizer();renderLeaderboard();document.getElementById("statScrims").textContent=String(scrims.filter(s=>s.status==="Open").length).padStart(2,"0");document.getElementById("statRegs").textContent=String(regs.length).padStart(2,"0");document.getElementById("statTeams").textContent=String(12+regs.length).padStart(2,"0");document.getElementById("statMatches").textContent=String(8+scrims.filter(s=>s.created).length).padStart(2,"0");const upcoming=scrims.filter(s=>s.status==="Open").slice(0,3);document.getElementById("nextMatches").innerHTML=upcoming.length?upcoming.map(s=>'<div class="matchrow"><div><b style="font-size:12px">'+esc(s.name)+'</b><div class="small muted">'+dateFmt(s.date)+' · '+esc(s.time)+'</div></div><span class="tag">'+esc(s.mode)+'</span></div>').join(""):'<div class="empty">No upcoming scrims.</div>'}
-function renderScrims(){const q=(document.getElementById("search")?.value||"").toLowerCase(),mode=document.getElementById("modeFilter")?.value||"all";const items=scrims.filter(s=>(mode==="all"||s.mode===mode)&&(s.name+" "+s.map+" "+s.host).toLowerCase().includes(q));document.getElementById("scrimList").innerHTML=items.length?items.map(s=>{const joined=regs.some(r=>r.scrimId===s.id);return '<article class="scrim"><div><span class="tag green">'+esc(s.status.toUpperCase())+'</span> <span class="tag">'+esc(s.mode)+'</span><h3>'+esc(s.name)+'</h3><div class="meta"><span>◷ '+dateFmt(s.date)+' · '+esc(s.time)+'</span><span>⌖ '+esc(s.map)+'</span><span>Hosted by '+esc(s.host)+'</span></div></div><div class="scrimright"><span class="spots">'+s.filled+'/'+s.slots+' slots filled</span><button class="'+(joined?'secondary':'primary')+'" '+(joined||s.status!=="Open"||s.filled>=s.slots?'disabled':'')+' onclick="openJoin(\''+s.id+'\')">'+(joined?'Joined':s.filled>=s.slots?'Full':'Join scrim')+'</button></div></article>'}).join(""):'<div class="empty">No scrims match that search. Try another mode or host one.</div>'}
-function renderRegs(){const el=document.getElementById("myRegs");el.innerHTML=regs.length?regs.map(r=>{const s=scrims.find(x=>x.id===r.scrimId);return s?'<div class="matchrow"><div><b>'+esc(s.name)+'</b><div class="small muted">'+esc(r.team)+' · '+esc(r.player)+' · '+dateFmt(s.date)+' at '+esc(s.time)+'</div><div class="small muted">Player UID: '+esc(r.uid)+'</div></div><span class="tag green">Confirmed locally</span></div>':''}).join(""):'<div class="empty">You have not joined a scrim yet. Explore the Discover tab to find one.</div>'}
-function renderOrganizer(){const mine=scrims.filter(s=>s.created);document.getElementById("organizerList").innerHTML=mine.length?mine.map(s=>'<div class="matchrow"><div><b>'+esc(s.name)+'</b><div class="small muted">'+esc(s.mode)+' · '+dateFmt(s.date)+' · '+s.filled+'/'+s.slots+' slots</div></div><button class="ghost" onclick="closeScrim(\''+s.id+'\')">'+(s.status==="Open"?"Close":"Closed")+'</button></div>').join(""):'<div class="empty">No scrims created yet. Create your first free-entry community match.</div>'}
-function renderLeaderboard(){const rows=[["1","Team Vortex","1,240"],["2","Nova Esports","1,080"],["3","Zone Masters","960"],["4","Drop Zone","820"],["5","Your squad","—"]];document.getElementById("leaderboard").innerHTML='<table class="table"><thead><tr><th>RANK</th><th>TEAM</th><th>POINTS</th></tr></thead><tbody>'+rows.map(r=>'<tr><td class="rank">#'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join("")+'</tbody></table>'}
-function switchView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===v));window.scrollTo({top:0,behavior:"smooth"})}
-document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
-function showModal(title,content,submit){document.getElementById("modalTitle").textContent=title;document.getElementById("formContent").innerHTML=content;document.getElementById("formSubmit").textContent=submit;document.getElementById("modalBack").classList.add("open")}
-function closeModal(){document.getElementById("modalBack").classList.remove("open");document.getElementById("scrimForm").onsubmit=null}
-function openCreate(){showModal("Host a free scrim",'<div class="notice">Create a free-entry scrim. Do not collect entry fees or make prize-wagering arrangements through this preview.</div><div class="field"><label>Scrim name</label><input name="name" required maxlength="50" placeholder="e.g. Friday Night Showdown"></div><div class="formgrid"><div class="field"><label>Mode</label><select name="mode"><option>BR Squad</option><option>Clash Squad</option><option>BR Duo</option></select></div><div class="field"><label>Map</label><select name="map"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option><option>Nexterra</option></select></div><div class="field"><label>Date</label><input name="date" type="date" min="'+new Date().toISOString().slice(0,10)+'" required></div><div class="field"><label>Start time</label><input name="time" type="time" required></div><div class="field"><label>Team slots</label><select name="slots"><option>8</option><option selected>12</option><option>16</option><option>24</option></select></div><div class="field"><label>Organizer / team name</label><input name="host" required maxlength="35" placeholder="Your team"></div></div>','Create free scrim');document.getElementById("scrimForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);scrims.unshift({id:"SH-"+Math.floor(1000+Math.random()*9000),name:f.get("name"),mode:f.get("mode"),map:f.get("map"),date:f.get("date"),time:f.get("time"),slots:+f.get("slots"),filled:0,host:f.get("host"),status:"Open",created:true});save();render();closeModal();toast("Your scrim was created on this device.");switchView("organizer")}}
-function openJoin(id){const s=scrims.find(x=>x.id===id);if(!s)return;showModal("Join "+s.name,'<div class="notice">Use your in-game details carefully. This preview stores registrations only in this browser on this device.</div><div class="field"><label>Player name</label><input name="player" required maxlength="30" placeholder="Your in-game name"></div><div class="field"><label>Free Fire Player UID</label><input name="uid" required inputmode="numeric" pattern="[0-9]{5,15}" placeholder="Your player UID"></div><div class="field"><label>Squad / team name</label><input name="team" required maxlength="35" placeholder="Your squad"></div>','Confirm registration');document.getElementById("scrimForm").onsubmit=e=>{e.preventDefault();if(s.filled>=s.slots){toast("This scrim is full.");closeModal();return}const f=new FormData(e.target);regs.push({scrimId:id,player:f.get("player"),uid:f.get("uid"),team:f.get("team")});s.filled++;save();render();closeModal();toast("Registration saved on this device.");switchView("registrations")}}
-function closeScrim(id){const s=scrims.find(x=>x.id===id);if(s){s.status=s.status==="Open"?"Closed":"Open";save();render();toast("Scrim status updated.")}}
-function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(window._toast);window._toast=setTimeout(()=>t.style.display="none",2400)}
-render();
-</script>
+<script>/* Local demo fallback disabled. Supabase is the only source of truth. */</script>
 
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
@@ -71,6 +45,14 @@ const localDate=iso=>{const d=new Date(iso);return [d.getFullYear(),String(d.get
 const localTime=iso=>{const d=new Date(iso);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const fmt=iso=>new Date(iso).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ruleSummary = r => {
+ const x=r||{};
+ const labels=[["gun_attributes","Gun attributes"],["event_gameplay","Event gameplay"],["pets","Pets"],["character_skills","Character skills"],["vehicles","Vehicles"],["airdrops","Airdrops"],["revival","Revival"]];
+ const values=labels.map(([k,n])=>n+": "+(x[k]==="enabled"?"Enabled":x[k]==="disabled"?"Disabled":"Not specified"));
+ if(x.other_rules) values.push("Other: "+x.other_rules);
+ return values.map(safe).join(" · ");
+};
+
 const modeOptions=["BR Squad","Clash Squad","BR Duo","BR Solo"];
 function mapScrim(s){return {id:s.id,name:s.title,mode:s.mode,map:s.map,date:localDate(s.starts_at),time:localTime(s.starts_at),slots:s.team_slots,filled:0,host:"Community host",status:s.status==="open"?"Open":s.status==="full"?"Full":s.status==="completed"?"Completed":s.status==="cancelled"?"Cancelled":"Closed",created:s.created_by===user?.id,raw:s}}
 function authUI(){
@@ -103,7 +85,7 @@ function renderCloudScrims(){
  const joined=new Set(myRegistrations.map(r=>r.scrim_id));
  el("scrimList").innerHTML=list.length?list.map(s=>{
   const isJoined=joined.has(s.id),disabled=s.status!=="Open"||isJoined;
-  return '<article class="scrim"><div><span class="tag '+(s.status==="Open"?"green":"")+'">'+safe(s.status.toUpperCase())+'</span> <span class="tag">'+safe(s.mode)+'</span><h3>'+safe(s.name)+'</h3><div class="meta"><span>◷ '+fmt(s.raw.starts_at)+' · '+safe(s.time)+'</span><span>⌖ '+safe(s.map)+'</span><span>Up to '+s.slots+' teams</span></div></div><div class="scrimright"><span class="spots">'+(isJoined?"Registration submitted":"Free entry")+'</span><button class="'+(isJoined?"secondary":"primary")+'" '+(disabled?"disabled":"")+' onclick="openJoin(\''+s.id+'\')">'+(isJoined?"Joined":s.status==="Open"?"Join scrim":s.status)+'</button></div></article>';
+  return '<article class="scrim"><div><span class="tag '+(s.status==="Open"?"green":"")+'">'+safe(s.status.toUpperCase())+'</span> <span class="tag">'+safe(s.mode)+'</span><h3>'+safe(s.name)+'</h3><div class="meta"><span>◷ '+fmt(s.raw.starts_at)+' · '+safe(s.time)+'</span><span>⌖ '+safe(s.map)+'</span><span>Up to '+s.slots+' teams</span></div><div class="small muted" style="margin-top:8px"><b>Room rules:</b> '+ruleSummary(s.raw.room_rules)+'</div></div><div class="scrimright"><span class="spots">'+(isJoined?"Registration submitted":"No payments handled here")+'</span><button class="'+(isJoined?"secondary":"primary")+'" '+(disabled?"disabled":"")+' onclick="openJoin(\''+s.id+'\')">'+(isJoined?"Joined":s.status==="Open"?"Join scrim":s.status)+'</button></div></article>';
  }).join(""):'<div class="empty">No scrims match that search yet.</div>';
 }
 async function renderCloudRegs(){
@@ -111,20 +93,19 @@ async function renderCloudRegs(){
  if(!user){host.innerHTML='<div class="empty">Sign in to see registrations across your devices. <button class="primary" onclick="openAuth()">Sign in</button></div>';return;}
  if(!myRegistrations.length){host.innerHTML='<div class="empty">You have not joined a scrim yet.</div>';return;}
  const ids=[...new Set(myRegistrations.map(r=>r.scrim_id))];
- const {data,error}=await supabase.from("scrims").select("id,title,starts_at,mode,map,room_release_at").in("id",ids);
+ const {data,error}=await supabase.from("scrims").select("id,title,starts_at,mode,map,room_release_at,room_rules").in("id",ids);
  if(error){host.innerHTML='<div class="notice">Could not load registrations.</div>';return;}
  const byId=new Map((data||[]).map(s=>[s.id,s]));
  const cards=await Promise.all(myRegistrations.map(async r=>{
   const s=byId.get(r.scrim_id);if(!s)return "";
   let room="";
   if(r.status==="confirmed"&&s.room_release_at&&Date.now()>=new Date(s.room_release_at).getTime()){
-   const {data:secret,error:secretError}=await supabase.from("scrim_room_secrets").select("room_id,room_password").eq("scrim_id",r.scrim_id).maybeSingle();
-   room=secretError?'<div class="small muted">Room details could not be loaded.</div>':secret?'<div class="notice"><b>Room ID:</b> '+safe(secret.room_id)+'<br><b>Room password:</b> '+safe(secret.room_password)+'</div>':'<div class="small muted">Room details are not published yet.</div>';
+   const {data:secret,error:secretError}=await supabase.from("scrim_room_secrets").select("room_id,room_password,updated_at").eq("scrim_id",r.scrim_id).maybeSingle();
+   room=secretError?'<div class="small muted">Room details could not be loaded.</div>':secret?'<div class="notice"><b>Room ID:</b> '+safe(secret.room_id)+'<br><b>Room password:</b> '+safe(secret.room_password)+(secret.updated_at?'<div class="small muted" style="margin-top:8px">Latest details saved: '+fmt(secret.updated_at)+'</div>':'')+'</div>':'<div class="small muted">Room details are not published yet.</div>';
   }else if(r.status==="confirmed"&&s.room_release_at){
    room='<div class="small muted">Room details release: '+fmt(s.room_release_at)+'</div>';
   }
-  return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div>'+room+'</div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>';
- }));
+  return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status)+'</div><div class="small muted" style="margin-top:6px"><b>Organizer-declared rules:</b> '+ruleSummary(s.room_rules)+'</div>'+room+'</div><span class="tag '+(r.status==="confirmed"?"green":"blue")+'">'+safe(r.status.toUpperCase())+'</span></div>'; }));
  host.innerHTML=cards.join("")||'<div class="empty">No visible registrations.</div>';
 }
 async function renderModeratorPanel(){
@@ -148,14 +129,14 @@ window.reviewOrganizer=async function(id,approve){
 };
 window.openManageRoom=async function(id){
  const s=cloudScrims.find(x=>x.id===id);if(!s||!user||s.raw.created_by!==user.id){window.toast('Only the host can manage room details.');return}
- const {data}=await supabase.from('scrim_room_secrets').select('room_id,room_password').eq('scrim_id',id).maybeSingle();
+ const {data}=await supabase.from('scrim_room_secrets').select('room_id,room_password,updated_at').eq('scrim_id',id).maybeSingle();
  const {data:meta}=await supabase.from('scrims').select('room_release_at').eq('id',id).maybeSingle();
- const d=meta&&meta.room_release_at?new Date(meta.room_release_at):new Date(Date.now()+900000);const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
- window.showModal('Private room details','<div class="notice">Only the host and confirmed players can access these details after the release time.</div><div class="field"><label>Room ID</label><input name="room_id" required maxlength="40" value="'+safe(data&&data.room_id||'')+'"></div><div class="field"><label>Room password</label><input name="room_password" required maxlength="80" value="'+safe(data&&data.room_password||'')+'"></div><div class="field"><label>Release date and time</label><input name="release_at" type="datetime-local" required value="'+local+'"></div>','Save private details');
- el('scrimForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),release=new Date(f.get('release_at'));if(Number.isNaN(release.getTime())){window.toast('Choose a valid release time.');return}
- const {error}=await supabase.from('scrim_room_secrets').upsert({scrim_id:id,room_id:f.get('room_id').trim(),room_password:f.get('room_password').trim(),updated_at:new Date().toISOString()},{onConflict:'scrim_id'});if(error){window.toast(error.message);return}
+ const correcting=!!(data&&data.room_id);const d=meta&&meta.room_release_at?new Date(meta.room_release_at):new Date(Date.now()+900000);const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+ window.showModal(correcting?'Correct published room details':'Check and publish room details','<div class="notice">'+(correcting?'<b>Correction mode:</b> replace the incorrect details with the verified current Room ID and password. Confirmed players will see the latest saved values after refreshing their registrations.':'Before saving, open the selected game and double-check the Room ID and password.')+' ScrimHub can check that fields are present and contain no spaces, but it cannot verify that a room exists or that its password works. Only confirmed players can see these details after release.</div><div class="field"><label>Numeric Room ID</label><input name="room_id" required inputmode="numeric" maxlength="15" minlength="6" pattern="[0-9]{6,15}" title="Enter a 6–15 digit numeric Room ID." value="'+safe(data&&data.room_id||'')+'"><small class="muted">ScrimHub checks the format only; it cannot confirm that the room is live.</small></div><div class="field"><label>Room password</label><input name="room_password" required maxlength="80" pattern="\\S+" title="Enter the password without spaces." value="'+safe(data&&data.room_password||'')+'"></div><div class="field"><label>Release date and time</label><input name="release_at" type="datetime-local" required value="'+local+'"></div><label style="display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#d6e1ec;margin-top:12px"><input type="checkbox" name="host_confirm" required style="margin-top:2px"> I have checked the game version, Room ID and password, and confirm these details are intended for this scrim.</label>','Save checked details');
+ el('scrimForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),roomId=String(f.get('room_id')||'').trim(),password=String(f.get('room_password')||'').trim(),release=new Date(f.get('release_at'));if(!/^[0-9]{6,15}$/.test(roomId)||!password||/\s/.test(password)){window.toast('Enter a numeric Room ID of 6–15 digits and a password without spaces.');return}if(!f.get('host_confirm')){window.toast('Confirm that you checked the room details first.');return}if(Number.isNaN(release.getTime())){window.toast('Choose a valid release time.');return}if(release.getTime()>=new Date(s.raw.starts_at).getTime()){window.toast('Room details must be scheduled before the match starts.');return}
+ const {error}=await supabase.from('scrim_room_secrets').upsert({scrim_id:id,room_id:roomId,room_password:password,updated_at:new Date().toISOString()},{onConflict:'scrim_id'});if(error){window.toast(error.message);return}
  const {error:timeError}=await supabase.from('scrims').update({room_release_at:release.toISOString()}).eq('id',id);if(timeError){window.toast('Room saved but release time failed: '+timeError.message);return}
- window.closeModal();window.toast('Private room details saved.');await loadData();};
+ window.closeModal();window.toast(correcting?'Room details corrected. Confirmed players will see the latest values after refreshing.':'Checked room details saved. Players will see them at the release time.');await loadData();};
 };
 async function renderCloudOrganizer(){
  const box=el("organizerList");if(!user){box.innerHTML='<div class="empty">Sign in to access organizer tools. <button class="primary" onclick="openAuth()">Sign in</button></div>';return}
@@ -163,7 +144,7 @@ async function renderCloudOrganizer(){
   box.innerHTML='<div class="notice">Organizer accounts are approved to help prevent fake or abusive scrims. '+(profile?.organizer_requested?"Your request is awaiting moderator review.":'<button class="primary" onclick="requestOrganizer()">Request organizer access</button>')+'</div>';return;
  }
  const mine=cloudScrims.filter(s=>s.created);
- if(!mine.length){box.innerHTML='<div class="empty">No scrims created yet. Create your first free-entry scrim.</div>';return}
+ if(!mine.length){box.innerHTML='<div class="empty">No scrims created yet. Create your first community scrim.</div>';return}
  let out=mine.map(s=>'<div class="matchrow"><div><b>'+safe(s.name)+'</b><div class="small muted">'+safe(s.mode)+' · '+fmt(s.raw.starts_at)+'</div></div><button class="ghost" onclick="closeScrim(\''+s.id+'\')">'+(s.status==="Open"?"Close":"Reopen")+'</button></div>').join("");
  for(const s of mine){
   out+='<div class="matchrow"><div><b>Private room details</b><div class="small muted">For confirmed players only</div></div><button class="primary" onclick="openManageRoom(\''+s.id+'\')">Manage room</button></div>';
@@ -217,21 +198,348 @@ async function refreshSession(){
 window.openCreate=function(){
  if(!user){window.openAuth();return}
  if(!profile?.organizer_approved){window.toast("Request organizer access first.");window.switchView("organizer");return}
- window.showModal("Host a free scrim",'<div class="notice">Free-entry community scrims only. Do not collect entry fees or arrange prize wagering.</div><div class="field"><label>Scrim name</label><input name="name" required maxlength="60"></div><div class="formgrid"><div class="field"><label>Mode</label><select name="mode">'+modeOptions.map(x=>'<option>'+x+'</option>').join("")+'</select></div><div class="field"><label>Map</label><select name="map"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option><option>Nexterra</option></select></div><div class="field"><label>Date</label><input name="date" type="date" min="'+new Date().toISOString().slice(0,10)+'" required></div><div class="field"><label>Start time</label><input name="time" type="time" required></div><div class="field"><label>Team slots</label><select name="slots"><option>8</option><option selected>12</option><option>16</option><option>24</option></select></div></div>',"Create scrim");
- el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),starts_at=new Date(f.get("date")+"T"+f.get("time")).toISOString();const {error}=await supabase.from("scrims").insert({created_by:user.id,title:f.get("name").trim(),mode:f.get("mode"),map:f.get("map"),starts_at,team_slots:Number(f.get("slots")),status:"open",free_entry:true});if(error){window.toast(error.message);return}window.closeModal();window.toast("Scrim published to the community.");await loadData();window.switchView("organizer")};
+ window.showModal("Host a scrim",'<div class="notice">ScrimHub does not collect entry fees or payouts. Paid-entry and payout tools are not enabled.</div><div class="field"><label>Scrim name</label><input name="name" required maxlength="60"></div><div class="formgrid"><div class="field"><label>Mode</label><select name="mode">'+modeOptions.map(x=>'<option>'+x+'</option>').join("")+'</select></div><div class="field"><label>Map</label><select name="map"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option><option>Nexterra</option></select></div><div class="field"><label>Date</label><input name="date" type="date" min="'+new Date().toISOString().slice(0,10)+'" required></div><div class="field"><label>Start time</label><input name="time" type="time" required></div><div class="field"><label>Team slots</label><select name="slots"><option>8</option><option selected>12</option><option>16</option><option>24</option></select></div></div><div class="panel" style="padding:14px;margin-top:10px"><div class="sectionhead"><div><h2>Match Rules Studio</h2><p>Choose the settings players should follow.</p></div></div><div class="notice">These are organiser-declared rules. Check the custom-room settings in Free Fire before publishing; ScrimHub cannot verify or change them.</div><div class="field"><label>Quick preset</label><select id="rulesPreset" onchange="applyRulesPreset(this.value)"><option value="custom">Custom / not specified</option><option value="competitive">Competitive — no pets or character skills</option><option value="open">Open — listed features enabled</option></select></div><div class="formgrid"><div class="field"><label>Gun attributes</label><select name="gun_attributes"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Event gameplay</label><select name="event_gameplay"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Pets</label><select name="pets"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Character skills</label><select name="character_skills"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Vehicles</label><select name="vehicles"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Airdrops</label><select name="airdrops"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div><div class="field"><label>Revival</label><select name="revival"><option value="not_specified">Not specified</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div></div><div class="field"><label>Other restrictions / special rules</label><textarea name="other_rules" maxlength="600" rows="3" placeholder="Add tournament-specific instructions or restrictions."></textarea></div></div>',"Create scrim");
+ el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),starts_at=new Date(f.get("date")+"T"+f.get("time")).toISOString();const room_rules={gun_attributes:f.get("gun_attributes"),event_gameplay:f.get("event_gameplay"),pets:f.get("pets"),character_skills:f.get("character_skills"),vehicles:f.get("vehicles"),airdrops:f.get("airdrops"),revival:f.get("revival"),other_rules:String(f.get("other_rules")||"").trim()};const {error}=await supabase.from("scrims").insert({created_by:user.id,title:f.get("name").trim(),mode:f.get("mode"),map:f.get("map"),starts_at,team_slots:Number(f.get("slots")),status:"open",free_entry:true,room_rules});if(error){window.toast(error.message);return}window.closeModal();window.toast("Scrim published with its declared room rules.");await loadData();window.switchView("organizer")};
 };
 window.openJoin=function(id){
  if(!user){window.openAuth();return}
  const s=cloudScrims.find(x=>x.id===id);if(!s||s.status!=="Open")return;
- window.showModal("Join "+s.name,'<div class="notice">Your in-game UID is shared with the organizer for registration. It is not shown on public listings.</div><div class="field"><label>In-game name</label><input name="player" required maxlength="40"></div><div class="field"><label>Player UID</label><input name="uid" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15"></div><div class="field"><label>Squad / team name</label><input name="team" required maxlength="40"></div>',"Submit registration");
- el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await supabase.from("registrations").insert({scrim_id:id,user_id:user.id,team_name:f.get("team").trim(),in_game_name:f.get("player").trim(),player_uid:f.get("uid"),status:"pending"});if(error){window.toast(error.code==="23505"?"You have already registered for this scrim.":error.message);return}window.closeModal();window.toast("Registration submitted to the organizer.");await loadData();window.switchView("registrations")};
+ window.showModal("Join "+s.name,'<div class="notice">Your in-game UID is shared with the organizer for registration. It is not shown on public listings.</div><div class="field"><label>In-game name</label><input name="player" required maxlength="40"></div><div class="field"><label>Player UID</label><input name="uid" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15"></div><div class="field"><label>Squad / team name</label><input name="team" required maxlength="40"></div>',"Submit registration"); el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await supabase.from("registrations").insert({scrim_id:id,user_id:user.id,team_name:f.get("team").trim(),in_game_name:f.get("player").trim(),player_uid:f.get("uid"),status:"pending"});if(error){window.toast(error.code==="23505"?"You have already registered for this scrim.":error.message);return}window.closeModal();window.toast("Registration submitted to the organizer.");await loadData();window.switchView("registrations")};
 };
 window.closeScrim=async function(id){const s=cloudScrims.find(x=>x.id===id);if(!s)return;const next=s.status==="Open"?"closed":"open";const {error}=await supabase.from("scrims").update({status:next}).eq("id",id);if(error)window.toast(error.message);else{window.toast("Scrim status updated.");await loadData()}};
 window.setRegistration=async function(id,status){const {error}=await supabase.from("registrations").update({status}).eq("id",id);if(error)window.toast(error.message);else{window.toast("Registration "+status+".");await loadData()}};
 window.requestOrganizer=async function(){if(!user){window.openAuth();return}const {error}=await supabase.from("profiles").update({organizer_requested:true}).eq("id",user.id);if(error)window.toast(error.message);else{window.toast("Organizer request submitted for review.");await refreshSession()}};
+
+/* Security and attendance controls. The database remains authoritative. */
+mapScrim = function(s) {
+  return {
+    id:s.id,name:s.title,mode:s.mode,map:s.map,
+    date:localDate(s.starts_at),time:localTime(s.starts_at),
+    slots:s.team_slots,filled:0,host:"Community host",
+    status:s.status==="open"?"Open":s.status==="full"?"Full":s.status==="completed"?"Completed":s.status==="cancelled"?"Cancelled":"Closed",
+    created:s.created_by===user?.id,raw:s
+  };
+};
+
+loadData = async function() {
+  const listing = await supabase.from("scrims")
+    .select("*")
+    .in("status",["open","full","closed","completed"])
+    .order("starts_at",{ascending:true});
+
+  if (listing.error) {
+    cloudScrims = [];
+    myRegistrations = [];
+    renderAll();
+    window.toast("ScrimHub could not reach its database. No sample scrims or local confirmations are being shown.");
+    console.error("ScrimHub database listing failed:", listing.error);
+    return;
+  }
+
+  cloudScrims = (listing.data || []).map(mapScrim);
+  myRegistrations = [];
+
+  if (user) {
+    const result = await supabase.from("registrations")
+      .select("*")
+      .eq("user_id",user.id)
+      .order("created_at",{ascending:false});
+    if (result.error) {
+      myRegistrations = [];
+      console.error("ScrimHub registration load failed:",result.error);
+      window.toast("Your registrations could not be loaded. Please refresh and try again.");
+    } else {
+      myRegistrations = result.data || [];
+      const finalizeIds = new Set([
+        ...cloudScrims.filter(s=>s.created).map(s=>s.id),
+        ...myRegistrations.map(r=>r.scrim_id)
+      ]);
+      for (const id of finalizeIds) {
+        const s = cloudScrims.find(x=>x.id===id);
+        if (s && s.raw.check_in_closes_at && Date.now() >= new Date(s.raw.check_in_closes_at).getTime()
+            && ["open","full"].includes(s.raw.status)) {
+          const finalized = await supabase.rpc("finalize_scrim_checkin",{p_scrim_id:id});
+          if (finalized.error) console.warn("Check-in finalization will be retried by the scheduled database job:",finalized.error.message);
+        }
+      }
+      const refreshed = await supabase.from("registrations")
+        .select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+      if (!refreshed.error) myRegistrations = refreshed.data || [];
+    }
+  }
+
+  renderAll();
+};
+
+renderCloudScrims = function() {
+  const q=(el("search")?.value||"").toLowerCase();
+  const mode=el("modeFilter")?.value||"all";
+  const list=cloudScrims.filter(s=>(mode==="all"||s.mode===mode)&&(s.name+" "+s.map).toLowerCase().includes(q));
+  const joined=new Set(myRegistrations.map(r=>r.scrim_id));
+  el("scrimList").innerHTML=list.length?list.map(s=>{
+    const isJoined=joined.has(s.id);
+    const disabled=s.status!=="Open"||isJoined||new Date(s.raw.starts_at).getTime()<=Date.now()||(s.raw.check_in_closes_at&&new Date(s.raw.check_in_closes_at).getTime()<=Date.now());
+    const openAt=s.raw.check_in_opens_at?new Date(s.raw.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"1 hour before start";
+    return '<article class="scrim"><div><span class="tag '+(s.status==="Open"?"green":"")+'">'+safe(s.status.toUpperCase())+'</span> <span class="tag">'+safe(s.mode)+'</span><h3>'+safe(s.name)+'</h3><div class="meta"><span>◷ '+fmt(s.raw.starts_at)+' · '+safe(s.time)+'</span><span>⌖ '+safe(s.map)+'</span><span>Up to '+s.slots+' teams</span></div><div class="small muted" style="margin-top:8px">Mandatory check-in opens '+safe(openAt)+'.</div><div class="small muted" style="margin-top:6px"><b>Room rules:</b> '+ruleSummary(s.raw.room_rules)+'</div></div><div class="scrimright"><span class="spots">'+(isJoined?"Registration submitted":"No payments handled here")+'</span><button class="'+(isJoined?"secondary":"primary")+'" '+(disabled?"disabled":"")+' onclick="openJoin(\''+s.id+'\')">'+(isJoined?"Registered":s.status==="Open"?"Register":"Unavailable")+'</button></div></article>';
+  }).join(""):'<div class="empty">No scrims match that search. The list will remain empty if the database is unavailable.</div>';
+};
+
+renderCloudRegs = async function() {
+  const host=el("myRegs");
+  if(!user){host.innerHTML='<div class="empty">Sign in to see your registrations. <button class="primary" onclick="openAuth()">Sign in</button></div>';return;}
+  if(!myRegistrations.length){host.innerHTML='<div class="empty">You have not registered for a scrim yet.</div>';return;}
+  const ids=[...new Set(myRegistrations.map(r=>r.scrim_id))];
+  const {data,error}=await supabase.from("scrims")
+    .select("id,title,starts_at,mode,map,room_release_at,check_in_opens_at,check_in_closes_at,room_rules")
+    .in("id",ids);
+  if(error){host.innerHTML='<div class="notice">Registrations are saved, but scrim details could not be loaded. Refresh to retry.</div>';return;}
+  const byId=new Map((data||[]).map(s=>[s.id,s]));
+  const cards=await Promise.all(myRegistrations.map(async r=>{
+    const s=byId.get(r.scrim_id);if(!s)return "";
+    const now=Date.now();
+    const opens=s.check_in_opens_at?new Date(s.check_in_opens_at).getTime():Infinity;
+    const closes=s.check_in_closes_at?new Date(s.check_in_closes_at).getTime():-Infinity;
+    let action="";
+    if(r.status==="pending" && now>=opens && now<closes){
+      action='<button class="primary" onclick="checkInRegistration(\''+r.id+'\')">Check in now</button>';
+    } else if(r.status==="pending" && now<opens){
+      action='<div class="small muted">Check-in opens '+new Date(s.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+'.</div>';    } else if(r.status==="pending" && now>=closes){
+      action='<div class="small muted">Check-in deadline passed. ScrimHub is finalizing slots.</div>';
+    } else if(r.status==="checked_in"){
+      action='<div class="small muted">Check-in received. Slot allocation is being finalized.</div>';
+    } else if(r.status==="waitlisted"){
+      action='<div class="small muted">You are on the waiting list. A slot may open if a confirmed team is absent.</div>';
+    } else if(r.status==="no_show"){
+      action='<div class="small muted">Check-in was not completed before the deadline; this registration was released.</div>';
+    }
+    let room="";
+    if(r.status==="confirmed" && s.room_release_at && now>=new Date(s.room_release_at).getTime()){
+      const secret=await supabase.from("scrim_room_secrets").select("room_id,room_password").eq("scrim_id",r.scrim_id).maybeSingle();
+      room=secret.error
+        ?'<div class="small muted">Room details could not be loaded. Refresh to retry.</div>'
+        :secret.data
+          ?'<div class="notice"><b>Room ID:</b> '+safe(secret.data.room_id)+'<br><button class="ghost" type="button" style="margin:6px 0 10px" onclick="copyRoomValue(this)" data-copy="'+safe(secret.data.room_id)+'">Copy room ID</button><br><b>Room password:</b> '+safe(secret.data.room_password)+'<br><button class="ghost" type="button" style="margin:6px 0 10px" onclick="copyRoomValue(this)" data-copy="'+safe(secret.data.room_password)+'">Copy password</button><div class="small" style="border-top:1px solid #45542b;margin-top:10px;padding-top:10px">Open your selected game separately, then enter this custom room manually. ScrimHub cannot verify the credentials with the game.</div><button class="ghost" type="button" style="margin-top:10px" onclick="reportRoomIssue(\''+r.scrim_id+'\')">Room ID or password not working?</button></div>'
+          :'<div class="notice">The organizer has not published the room details yet. <button class="ghost" type="button" style="margin-top:10px" onclick="reportRoomIssue(\''+r.scrim_id+'\')">Report missing room details</button></div>';
+    } else if(r.status==="confirmed" && s.room_release_at){
+      room='<div class="small muted">Room details release: '+new Date(s.room_release_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+'</div>';
+    } else if(r.status==="confirmed"){
+      room='<div class="notice">The organizer has not set a room-details release time yet.</div>';
+    }
+    const timeline='<div class="small muted" style="margin:10px 0 6px"><b>Match readiness</b><br>1. Registration submitted · 2. Check in '+(s.check_in_opens_at?'from '+new Date(s.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):'during the check-in window')+' · 3. Slot status: '+safe(r.status.replaceAll("_"," "))+' · 4. Room details: '+(s.room_release_at?new Date(s.room_release_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):'not scheduled by organizer')+'</div>';
+    return '<div class="matchrow"><div><b>'+safe(s.title)+'</b><div class="small muted">'+safe(r.team_name)+' · '+safe(r.in_game_name)+' · '+fmt(s.starts_at)+'</div><div class="small muted">Status: '+safe(r.status.replaceAll("_"," "))+'</div><div class="small muted" style="margin-top:6px"><b>Organizer-declared rules:</b> '+ruleSummary(s.room_rules)+'</div>'+timeline+action+room+'</div><span class="tag '+(r.status==="confirmed"?"green":r.status==="waitlisted"?"blue":"")+'">'+safe(r.status.toUpperCase().replaceAll("_"," "))+'</span></div>';
+  }));
+  host.innerHTML=cards.join("")||'<div class="empty">No visible registrations.</div>';
+};
+
+window.reportRoomIssue = function(scrimId) {
+  if(!user){window.openAuth();return;}
+  window.showModal("Report a room problem",'<div class="notice">This report goes to the scrim organizer and moderators. Do not include your password or other private account details.</div><div class="field"><label>What went wrong?</label><select name="issue_type" required><option value="room_not_found">Room ID does not find a room</option><option value="wrong_password">Password is not accepted</option><option value="details_missing">Room details are missing</option><option value="other">Other problem</option></select></div><div class="field"><label>Extra information (optional)</label><input name="message" maxlength="500" placeholder="Describe the issue without sharing passwords"></div>',"Send report");
+  el("scrimForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await supabase.from("room_issue_reports").insert({scrim_id:scrimId,reporter_id:user.id,issue_type:f.get("issue_type"),message:String(f.get("message")||"").trim()});if(error){window.toast("Could not send report: "+error.message);return;}window.closeModal();window.toast("Room issue sent to the organizer and moderators.");await loadData();};
+};
+window.resolveRoomIssue = async function(reportId) {
+  const {error}=await supabase.from("room_issue_reports").update({status:"resolved",updated_at:new Date().toISOString()}).eq("id",reportId);
+  if(error){window.toast("Could not update report: "+error.message);return;}
+  window.toast("Room issue marked resolved.");await loadData();
+};
+
+window.checkInRegistration = async function(id) {
+  if(!user){window.openAuth();return;}
+  const {error}=await supabase.rpc("check_in_registration",{p_registration_id:id});
+  if(error){window.toast(error.message);return;}
+  window.toast("Check-in received. Your slot will be confirmed after the deadline.");
+  await loadData();
+  window.switchView("registrations");
+};
+
+renderCloudOrganizer = async function() {
+  const box=el("organizerList");
+  if(!user){box.innerHTML='<div class="empty">Sign in to access organizer tools. <button class="primary" onclick="openAuth()">Sign in</button></div>';return;}
+  if(!profile?.organizer_approved){
+    box.innerHTML='<div class="notice">Organizer access must be approved before you can create or manage scrims. '+(profile?.organizer_requested?"Your request is awaiting moderator review.":'<button class="primary" onclick="requestOrganizer()">Request organizer access</button>')+'</div>';return;
+  }
+  const mine=cloudScrims.filter(s=>s.created);
+  if(!mine.length){box.innerHTML='<div class="empty">No scrims created yet. Create your first community scrim.</div>';return;}
+  let out="";
+  for(const s of mine){
+    const [secretResult,regResult,issueResult]=await Promise.all([
+      supabase.from("scrim_room_secrets").select("scrim_id").eq("scrim_id",s.id).maybeSingle(),
+      supabase.from("registrations").select("id,team_name,in_game_name,status,checked_in_at,waitlist_position").eq("scrim_id",s.id).order("created_at",{ascending:true}),
+      supabase.from("room_issue_reports").select("id,issue_type,message,status,created_at").eq("scrim_id",s.id).order("created_at",{ascending:false})
+    ]);
+    const roomReady=!!secretResult.data && !!s.raw.room_release_at;
+    const missing=secretResult.error || !roomReady;
+    const opens=s.raw.check_in_opens_at?new Date(s.raw.check_in_opens_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"60 minutes before start";
+    const closes=s.raw.check_in_closes_at?new Date(s.raw.check_in_closes_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"15 minutes before start";
+    out+='<div class="matchrow"><div><b>'+safe(s.name)+'</b><div class="small muted">'+safe(s.mode)+' · '+fmt(s.raw.starts_at)+' · '+s.slots+' team slots</div><div class="small muted">Check-in: '+safe(opens)+' to '+safe(closes)+'</div></div><button class="ghost" onclick="closeScrim(\''+s.id+'\')">'+(s.status==="Open"?"Close":"Reopen")+'</button></div>';
+    out+='<div class="'+(missing?"notice":"matchrow")+'" style="margin:8px 0 12px">'+(missing?"Room details incomplete. Add the room ID, password and release time before the match.":"Room details and release time are saved.")+' <button class="primary" onclick="openManageRoom(\''+s.id+'\')">'+(roomReady?"Correct room details":"Manage room")+'</button></div>';
+    if(regResult.error){out+='<div class="notice">Could not load registrations for this scrim.</div>';continue;}
+    const issues=issueResult.error?[]:(issueResult.data||[]);
+    const openIssues=issues.filter(x=>x.status==="open");
+    if(openIssues.length){
+      out+='<div class="notice" style="margin:8px 0"><b>Player room reports · '+openIssues.length+' open</b>'+openIssues.map(x=>'<div class="matchrow"><div><b>'+safe(({room_not_found:"Room ID not found",wrong_password:"Password rejected",details_missing:"Room details missing",other:"Other issue"})[x.issue_type]||"Room issue")+'</b><div class="small muted">'+safe(x.message||"No extra details")+' · '+fmt(x.created_at)+'</div></div><button class="ghost" onclick="resolveRoomIssue(\''+x.id+'\')">Mark resolved</button></div>').join("")+'</div>';
+    }
+    const rows=regResult.data||[];
+    const checked=rows.filter(r=>["checked_in","confirmed","waitlisted"].includes(r.status)).length;
+    const confirmed=rows.filter(r=>r.status==="confirmed").length;
+    out+='<div class="small muted" style="margin:8px 0">Registrations: '+rows.length+' · Checked in: '+checked+' · Confirmed: '+confirmed+'/'+s.slots+'</div>';
+    out+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px"><button class="ghost" type="button" onclick="copyOrganizerWhatsApp(\'registration\',\''+s.id+'\')">Copy registration message</button><button class="ghost" type="button" onclick="copyOrganizerWhatsApp(\'checkin\',\''+s.id+'\')">Copy check-in reminder</button><button class="ghost" type="button" onclick="copyOrganizerWhatsApp(\'slots\',\''+s.id+'\')">Copy confirmed slots</button></div>';
+    if(rows.length){
+      out+='<h3 style="font-size:14px;margin:14px 0 8px">'+safe(s.name)+' registrations</h3>';
+      out+=rows.map(r=>{
+        let actions="";
+        if(r.status==="pending") actions='<button class="ghost" onclick="setRegistration(\''+r.id+'\',\'rejected\')">Reject</button>';
+        if(r.status==="confirmed") actions='<button class="ghost" onclick="setRegistration(\''+r.id+'\',\'no_show\')">Mark absent</button>';
+        const extra=r.status==="waitlisted"?' · Waitlist #'+(r.waitlist_position||"—"):r.checked_in_at?' · Checked in':"";
+        return '<div class="matchrow"><div><b>'+safe(r.team_name)+'</b><div class="small muted">'+safe(r.in_game_name)+' · '+safe(r.status.replaceAll("_"," "))+safe(extra)+'</div></div><div style="display:flex;gap:6px">'+actions+'</div></div>';
+      }).join("");
+    } else {
+      out+='<div class="empty">No registrations yet.</div>';
+    }
+  }
+  box.innerHTML=out;
+};
+
+window.setRegistration = async function(id,status) {
+  if(status==="confirmed"){window.toast("Players are confirmed only after mandatory check-in.");return;}
+  if(status==="no_show"){
+    const {error}=await supabase.rpc("mark_registration_absent",{p_registration_id:id});
+    if(error){window.toast(error.message);return;}    window.toast("Team marked absent. The next waiting team was promoted when possible.");
+  } else if(status==="rejected"){
+    const {error}=await supabase.from("registrations").update({status:"rejected"}).eq("id",id);
+    if(error){window.toast(error.message);return;}
+    window.toast("Registration rejected.");
+  } else {
+    window.toast("That registration action is not available.");
+    return;
+  }
+  await loadData();
+};
+
+window.copyOrganizerWhatsApp = async function(kind,scrimId) {
+  if(!user){window.openAuth();return;}
+  const scrim=cloudScrims.find(item=>item.id===scrimId);
+  if(!scrim){window.toast("Scrim not found. Refresh and try again.");return;}
+  const raw=scrim.raw||{};
+  const when=raw.starts_at?new Date(raw.starts_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"Time to be announced";
+  const map=scrim.map||raw.map||"To be announced";
+  let message="";
+  if(kind==="registration"){
+    message="*"+scrim.name+"*\n";
+    message+="*"+(scrim.mode||"Scrim")+"* · Map: "+map+"\n";
+    message+="Date & time: "+when+"\n";
+    message+="Team capacity: "+(scrim.slots||"To be announced")+"\n\n";
+    message+="Register and check the match details on ScrimHub: "+window.location.origin+"\n";
+    message+="Please register in the app and complete mandatory check-in during the displayed check-in window. Registration alone does not guarantee a slot.";
+  } else if(kind==="checkin"){
+    const opens=raw.check_in_opens_at?new Date(raw.check_in_opens_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"60 minutes before match start";
+    const closes=raw.check_in_closes_at?new Date(raw.check_in_closes_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"15 minutes before match start";
+    message="*Check-in reminder — "+scrim.name+"*\n";
+    message+="Check-in is now open (or opens at): "+opens+"\n";
+    message+="Deadline: "+closes+"\n\n";
+    message+="Open ScrimHub → My registrations and tap *Check in now*. Registration without check-in does not reserve a slot: "+window.location.origin;
+  } else if(kind==="slots"){
+    const result=await supabase.from("registrations").select("team_name").eq("scrim_id",scrimId).eq("status","confirmed").order("created_at",{ascending:true});
+    if(result.error){window.toast("Could not load confirmed teams: "+result.error.message);return;}
+    const teams=result.data||[];
+    message="*Confirmed slots — "+scrim.name+"*\n";
+    message+=teams.length?teams.map((team,index)=>"Slot "+(index+1)+": "+(team.team_name||"Team")).join("\n"):"No teams are confirmed yet.";
+    message+="\n\n*Powered by ScrimHub*";
+  } else {
+    window.toast("Unknown message type.");return;
+  }
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(message);
+    }else{
+      const field=document.createElement("textarea");
+      field.value=message;field.style.position="fixed";field.style.opacity="0";
+      document.body.appendChild(field);field.select();
+      const copied=document.execCommand("copy");field.remove();
+      if(!copied)throw new Error("Clipboard unavailable");
+    }
+    window.toast(kind==="registration"?"Registration message copied.":kind==="checkin"?"Check-in reminder copied.":"Confirmed slots copied. Paste it into WhatsApp.");
+  }catch(error){
+    window.toast("Copy was blocked by your browser. Try again or copy the text manually.");
+  }
+};
+
+window.applyRulesPreset=function(preset){
+ const values=preset==="competitive"
+  ?{gun_attributes:"disabled",event_gameplay:"disabled",pets:"disabled",character_skills:"disabled",vehicles:"enabled",airdrops:"enabled",revival:"disabled"}
+  :preset==="open"
+  ?{gun_attributes:"enabled",event_gameplay:"enabled",pets:"enabled",character_skills:"enabled",vehicles:"enabled",airdrops:"enabled",revival:"enabled"}
+  :{gun_attributes:"not_specified",event_gameplay:"not_specified",pets:"not_specified",character_skills:"not_specified",vehicles:"not_specified",airdrops:"not_specified",revival:"not_specified"};
+ Object.entries(values).forEach(([name,value])=>{const field=document.querySelector('[name="'+name+'"]');if(field)field.value=value;});
+};
+
+window.openJoin = function(id) {
+  if(!user){window.openAuth();return;}
+  const s=cloudScrims.find(x=>x.id===id);
+  if(!s || s.status!=="Open" || new Date(s.raw.starts_at).getTime()<=Date.now() || (s.raw.check_in_closes_at && new Date(s.raw.check_in_closes_at).getTime()<=Date.now())){
+    window.toast("Registration is closed for this scrim.");return;
+  }
+  if(myRegistrations.some(r=>r.scrim_id===id)){window.toast("You have already registered for this scrim.");return;}
+  window.showModal("Register for "+s.name,
+    '<div class="notice"><b>Registration & check-in</b><br>Registration alone does not reserve a confirmed slot. Every team must check in during the check-in window. Teams that miss the deadline are automatically released and waiting teams can be promoted.</div><div class="notice"><b>Organizer-declared room rules</b><br>'+ruleSummary(s.raw.room_rules)+'</div><div class="field"><label>In-game name</label><input name="player" required maxlength="40"></div><div class="field"><label>Player UID</label><input name="uid" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15"></div><div class="field"><label>Squad / team name</label><input name="team" required maxlength="40"></div>',
+    "Submit registration");
+  el("scrimForm").onsubmit=async e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    const {error}=await supabase.from("registrations").insert({
+      scrim_id:id,user_id:user.id,team_name:f.get("team").trim(),
+      in_game_name:f.get("player").trim(),player_uid:f.get("uid"),status:"pending"
+    });
+    if(error){window.toast(error.code==="23505"?"You have already registered for this scrim.":error.message);return;}
+    window.closeModal();window.toast("Registration submitted. Remember to check in before the deadline.");
+    await loadData();window.switchView("registrations");
+  };
+};
+
+renderLeaderboard = function() { el("leaderboard").innerHTML = '<div class="empty">No verified community results have been published yet.</div>'; };
+
+/* Match-day helpers: open the selected installed game and copy released room credentials. */
+window.copyRoomValue = async function(button) {
+  const value = button?.dataset?.copy || "";
+  if (!value) { window.toast("Nothing to copy."); return; }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const input = document.createElement("textarea");
+      input.value = value;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      const copied = document.execCommand("copy");
+      input.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    }
+    window.toast("Copied to clipboard.");
+  } catch (error) {
+    window.toast("Copy was blocked by your browser. Press and hold the room detail to copy it.");
+  }
+};
+
+
+const previousModeratorPanel = renderModeratorPanel;
+renderModeratorPanel = async function() {
+  await previousModeratorPanel();
+  if(!user || profile?.role!=="moderator") return;
+  const {data,error}=await supabase.rpc("moderator_room_setup_alerts");
+  if(error){console.warn("Moderator room setup alerts unavailable:",error.message);return;}
+  if(!data?.length) return;
+  const panel=el("moderatorPanel");
+  const alerts='<div class="panel" style="margin:0 0 16px"><div class="sectionhead"><div><h2>Room setup reminders</h2><p>Upcoming scrims missing room details or a release time.</p></div><span class="tag">'+data.length+' ALERT'+(data.length===1?"":"S")+'</span></div>'+data.map(a=>'<div class="matchrow"><div><b>'+safe(a.title)+'</b><div class="small muted">'+safe(a.host_name)+' · '+fmt(a.starts_at)+'</div></div><span class="tag blue">Incomplete</span></div>').join("")+'</div>';
+  panel.insertAdjacentHTML("beforeend",alerts);
+};
+
+
 supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){window.openPasswordUpdate();return;}setTimeout(()=>refreshSession(),0)});
 const {data:authData}=await supabase.auth.getSession();user=authData.session?.user||null;
 await refreshSession();
+// Refresh match readiness and released room details while the app is open.
+setInterval(()=>{if(user && document.visibilityState==="visible")loadData();},60000);
 </script>
 <script>
 let deferredInstallPrompt=null;
@@ -258,4 +566,8 @@ if("serviceWorker" in navigator){
  });
 }
 </script>
+<script type="module" src="/results.js"></script>
+<script type="module" src="/transparency.js"></script>
+<script type="module" src="/roster.js"></script>
+<script type="module" src="/assistant.js"></script>
 </body></html>
