@@ -35,16 +35,16 @@ window.openJoin = async function(scrimId) {
   const rows = Array.from({length:count}, (_, index) => `
     <div class="panel" style="padding:13px;margin:10px 0">
       <b>Player ${index + 1}${index === 0 ? " · Captain's roster entry" : ""}</b>
-      <div class="field"><label>Free Fire name</label>
+      <div class="field"><label>In-game name (manual review)</label>
         <input name="player_name_${index}" required minlength="2" maxlength="40" autocomplete="off">
       </div>
-      <div class="field"><label>Free Fire UID</label>
+      <div class="field"><label>Free Fire UID (format checked; not API-verified)</label>
         <input name="player_uid_${index}" required inputmode="numeric" pattern="[0-9]{5,15}" maxlength="15" autocomplete="off">
       </div>
     </div>`).join("");
 
   window.showModal("Register roster · " + scrim.title, `
-    <div class="notice">Enter every player who will use this team slot. The organiser can see these details privately. Solo requires 1 player, Duo 2, and Squad 4. Check every UID before submitting; duplicate UIDs are rejected.</div>
+    <div class="notice"><b>UID verification status: API provider not connected.</b><br>ScrimHub currently checks UID format and prevents duplicate UIDs within this scrim, but it cannot look up a live Free Fire profile, auto-fill or lock the IGN, check account level, or check ban status. Enter the in-game name accurately; the organiser will compare the roster with the lobby manually. Solo requires 1 player, Duo 2, and Squad 4.</div>
     <div class="field"><label>Squad / entry name</label>
       <input name="team" required minlength="2" maxlength="40" autocomplete="off">
     </div>
@@ -78,7 +78,7 @@ window.openJoin = async function(scrimId) {
       return;
     }
     window.closeModal?.();
-    window.toast?.("Complete roster submitted. Your team has one registration slot.");
+    window.toast?.("Roster submitted. UID identity is awaiting manual lobby review; one team slot used.");
     window.render?.();
     window.switchView?.("registrations");
   };
@@ -156,12 +156,12 @@ async function renderRosterStudio() {
           <div style="min-width:0">
             <b>${player.slot_no}. ${escapeHtml(player.in_game_name)}</b>
             <div class="small muted">UID: ${escapeHtml(player.player_uid)}</div>
-            <div class="small muted">Status: ${escapeHtml(player.verification_status)}</div>
+            <div class="small muted">Lobby review: ${escapeHtml(player.verification_status)} · UID API: not checked</div>
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
-            <button class="secondary" onclick="setRosterVerification('${player.id}','matched')">Matched</button>
-            <button class="ghost" onclick="setRosterVerification('${player.id}','mismatch')">Mismatch</button>
-            <button class="ghost" onclick="setRosterVerification('${player.id}','missing')">Missing</button>
+            <button class="secondary" onclick="setRosterVerification('${player.id}','matched')">Lobby matched</button>
+            <button class="ghost" onclick="setRosterVerification('${player.id}','mismatch')">Lobby mismatch</button>
+            <button class="ghost" onclick="setRosterVerification('${player.id}','missing')">Not in lobby</button>
           </div>
         </div>`).join("");
       return `
@@ -181,9 +181,9 @@ async function renderRosterStudio() {
           <div><h3 style="font-size:15px;margin:0">${escapeHtml(scrim.title)}</h3>
             <p>${escapeHtml(scrim.mode)} · ${regs.length} team registration(s)</p>
           </div>
-          <span class="tag blue">ROSTER CHECK</span>
+          <span class="tag blue">MANUAL UID CHECK</span>
         </div>
-        <div class="notice">Compare the registered names and UIDs with the in-game lobby. Mark a player as Matched only after checking the lobby. ScrimHub cannot inspect the live game or remove players from the room.</div>
+        <div class="notice"><b>Live UID API: not connected.</b> These UIDs are not verified against Garena or a third-party profile service. Compare each registered name and UID with the in-game lobby where visible. Mark a player as Matched only after manual review. A name match alone is not proof of account ownership. ScrimHub cannot inspect the live game or remove players from the room.</div>
         <div class="field">
           <label>Lobby screenshot (processed on this device)</label>
           <input id="lobbyShot-${scrim.id}" type="file" accept="image/*">
@@ -309,7 +309,7 @@ async function renderCaptainRosterSummary() {
     summary.style.marginTop = "14px";
     root.appendChild(summary);
   }
-  summary.innerHTML = '<div class="sectionhead"><div><h2>Your submitted rosters</h2><p>Private details visible to you and the relevant organiser.</p></div></div>' +
+  summary.innerHTML = '<div class="sectionhead"><div><h2>Your submitted rosters</h2><p>Private details visible to you and the relevant organiser. UID API verification is not available yet.</p></div></div>' +
     registrations.map(reg => {
       const teamPlayers = (roster || []).filter(player => player.registration_id === reg.id);
       return '<div class="matchrow"><div><b>' + escapeHtml(reg.team_name) + '</b>' +
