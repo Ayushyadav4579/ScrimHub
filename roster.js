@@ -267,8 +267,8 @@ window.scanLobbyScreenshot = async function(scrimId) {
         <p class="small muted">Possible name matches: ${candidates.length} · Registered names not detected: ${notDetected.length}</p>
         ${candidates.length ? candidates.map(item => '<div class="matchrow"><span>' + escapeHtml(item.line) + '</span><b>' + escapeHtml(item.player.in_game_name) + '</b></div>').join("") : '<div class="small muted">No reliable registered-name matches were found.</div>'}
         <div class="small muted" style="margin-top:10px">Registered names not detected: ${notDetected.map(player => escapeHtml(player.in_game_name)).join(", ") || "None"}</div>
-        <details style="margin-top:10px"><summary>Other text read from screenshot</summary><div class="small muted" style="white-space:pre-wrap;margin-top:8px">${escapeHtml(otherLines.join("\n") || "No other text detected.")}</div></details>
-        <p class="small muted" style="margin-top:10px">Review the screenshot and compare UIDs in-game where visible. A name match alone is not proof. Do not treat OCR omissions as evidence of cheating.</p>
+        <details style="margin-top:10px"><summary>Other visible text (review for additional lobby names)</summary><div class="small muted" style="white-space:pre-wrap;margin-top:8px">${escapeHtml(otherLines.join("\n") || "No other text detected.")}</div></details>
+        <p class="small muted" style="margin-top:10px">Review the screenshot and compare UIDs in-game where visible. A name match alone is not proof. Stylised, Hindi and other non-English names may be missed. Do not treat OCR omissions as evidence of cheating.</p>
       </div>`;
   } catch (error) {
     output.textContent = "Screenshot reading failed: " + (error?.message || "Unknown error") + " Use the manual roster checklist instead.";
@@ -285,6 +285,51 @@ function installOrganizerObserver() {
   observer.observe(root, {childList:true});
 }
 installOrganizerObserver();
+
+async function renderCaptainRosterSummary() {
+  const root = $("myRegs");
+  if (!root) return;
+  const user = await signedInUser();
+  if (!user) return;
+  const { data: registrations, error } = await supabase.from("registrations")
+    .select("id,team_name,scrim_id")
+    .eq("user_id", user.id);
+  if (error || !registrations?.length) return;
+  const ids = registrations.map(row => row.id);
+  const { data: roster, error: rosterError } = await supabase.from("registration_players")
+    .select("registration_id,slot_no,in_game_name,player_uid")
+    .in("registration_id", ids)
+    .order("slot_no", {ascending:true});
+  if (rosterError) return;
+  let summary = $("captainRosterSummary");
+  if (!summary) {
+    summary = document.createElement("div");
+    summary.id = "captainRosterSummary";
+    summary.className = "panel";
+    summary.style.marginTop = "14px";
+    root.appendChild(summary);
+  }
+  summary.innerHTML = '<div class="sectionhead"><div><h2>Your submitted rosters</h2><p>Private details visible to you and the relevant organiser.</p></div></div>' +
+    registrations.map(reg => {
+      const teamPlayers = (roster || []).filter(player => player.registration_id === reg.id);
+      return '<div class="matchrow"><div><b>' + escapeHtml(reg.team_name) + '</b>' +
+        teamPlayers.map(player => '<div class="small muted">' + player.slot_no + '. ' +
+          escapeHtml(player.in_game_name) + ' · UID ' + escapeHtml(player.player_uid) + '</div>').join("") +
+        '</div><span class="tag">' + teamPlayers.length + ' player(s)</span></div>';
+    }).join("");
+}
+
+function installCaptainRosterObserver() {
+  const root = $("myRegs");
+  if (!root || root.dataset.captainRosterObserver === "yes") return;
+  root.dataset.captainRosterObserver = "yes";
+  const observer = new MutationObserver(() => renderCaptainRosterSummary());
+  observer.observe(root, {childList:true});
+  renderCaptainRosterSummary();
+}
+
+installCaptainRosterObserver();
+renderRosterStudio();
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", installOrganizerObserver, {once:true});
 }
