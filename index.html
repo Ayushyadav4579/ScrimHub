@@ -147,7 +147,7 @@ async function renderCloudOrganizer(){
  if(!mine.length){box.innerHTML='<div class="empty">No scrims created yet. Create your first community scrim.</div>';return}
  let out=mine.map(s=>'<div class="matchrow"><div><b>'+safe(s.name)+'</b><div class="small muted">'+safe(s.mode)+' · '+fmt(s.raw.starts_at)+'</div></div><button class="ghost" onclick="closeScrim(\''+s.id+'\')">'+(s.status==="Open"?"Close":"Reopen")+'</button></div>').join("");
  for(const s of mine){
-  out+='<div class="matchrow"><div><b>Private room details</b><div class="small muted">For confirmed players only</div></div><button class="primary" onclick="openManageRoom(\''+s.id+'\')">'Manage room</button></div>';
+  out+='<div class="matchrow"><div><b>Private room details</b><div class="small muted">For confirmed players only</div></div><button class="primary" onclick="openManageRoom(\''+s.id+'\')">Manage room</button></div>';
   const {data}=await supabase.from("registrations").select("id,team_name,in_game_name,status").eq("scrim_id",s.id);
   if(data?.length){out+='<h3 style="font-size:14px;margin:18px 0 8px">'+safe(s.name)+' registrations</h3>'+data.map(r=>'<div class="matchrow"><div><b>'+safe(r.team_name)+'</b><div class="small muted">'+safe(r.in_game_name)+' · '+safe(r.status)+'</div></div><div style="display:flex;gap:6px">'+(r.status==="pending"?'<button class="primary" onclick="setRegistration(\''+r.id+'\',\'confirmed\')">Confirm</button><button class="ghost" onclick="setRegistration(\''+r.id+'\',\'rejected\')">Reject</button>': '<span class="tag">'+safe(r.status)+'</span>')+'</div></div>').join("")}
  }
